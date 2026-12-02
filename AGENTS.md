@@ -5,7 +5,7 @@
 本项目用 `/teach` 技能维护多个学习课程，内容统一放在 `courses/<course-name>/` 下，
 和 `.Codex/skills/teach/`（技能本身的定义：`SKILL.md`、`*-FORMAT.md`）严格分开：
 
-- `courses/ai-fullstack/` — AI 全栈工程师课程（Node.js 后端 + AI 集成 + 部署）
+- `courses/ai-fullstack/` — Java 全栈到 AI 工作流与 Agent 课程（保留既有 Node.js 学习材料）
 - `courses/english/` — 程序员英语实战课程（技术面试 / 阅读文档 / 团队协作）
 
 每个课程目录内部结构一致：`MISSION.md`、`RESOURCES.md`、`NOTES.md`、`lessons/`、`learning-records/`。

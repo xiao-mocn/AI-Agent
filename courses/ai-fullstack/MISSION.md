@@ -1,47 +1,33 @@
 ---
 name: ai-fullstack-mission
-description: 近期具备公司 Java 后端辅助开发能力，长期能够独立开发 AI 全栈应用
+description: 先独立交付 Java 全栈应用，再逐步开发 AI 工作流与 Agent
 metadata:
   type: project
 ---
 
-# Mission: AI 全栈工程师
+# Mission: 从前端走向全栈与 AI Agent 开发
 
 ## Why
 
-近期需要参与公司的 Java 后端代码修改，因此先建立阅读、定位和安全修改 `eao-api` 的能力，降低从熟悉的前端开发进入企业后端项目的门槛。长期仍要能够独立开发并上线包含前端、后端 API、数据库和 AI 集成的完整产品。
+用户已有 Vue、React 和 TypeScript 生产经验，希望摆脱「跟着课件能做、独立开发只懂皮毛」的状态。先以贴近工作的 Java / Spring Boot 为后端主线，独立交付完整全栈应用；再在同一产品中逐步加入 AI 功能、工作流和受约束的 Agent。
 
 ## Success looks like
 
-**近期目标：eao-api 后端上岗桥接（两周）**
-
-- 看到前端 API 地址后，能在 10 分钟内定位 `Controller → VO → Service → ServiceImpl → Convert → DO → Mapper/XML`
-- 能用自己的话解释请求参数、业务规则、数据库查询和响应数据分别经过哪里
-- 能在同事或 AI 指导下完成增加字段、增加分页筛选条件和增加简单业务校验
-- 修改前能列出影响范围，修改后会检查 Git diff，并运行相关测试或接口验证
-- 离开已经练习过的品牌模块后，能在另一个简单 CRUD 模块中迁移同一套定位方法
-
-**长期目标：独立交付 AI 全栈应用**
-
-- 能独立编写并维护 Node.js + TypeScript 或 Java Spring Boot 后端
-- 能安全调用 LLM API，实现对话、内容生成等功能
-- 能使用数据库持久化业务数据和对话历史
-- 能将完整应用部署到可访问的环境
-- 遇到全栈问题时，能判断问题位于前端、HTTP、业务、数据访问、数据库还是外部依赖
+- 不照抄课件，能从需求拆出数据模型、API、前端页面和验证步骤，并解释一次请求从页面到数据库再返回的路径。
+- 能独立完成并运行 Vue 3 + TypeScript、Spring Boot、PostgreSQL 组成的任务工作台，覆盖 CRUD、筛选分页、校验、错误处理、登录与用户数据隔离。
+- 能写出和解释基本 SQL，用 MyBatis 实现数据访问；遇到一个未练过的小变更，能分析影响、检查 Git diff，并用自动化测试和 HTTP 请求验证。
+- 能提供他人可复现的启动与部署说明，检查配置、运行状态和关键业务路径。
+- 在稳定的全栈应用上加入受控的模型调用，处理失败、费用和结果验证；先实现固定步骤的 AI 工作流，再实现有工具权限、人工确认、执行上限与运行记录的 Agent。
 
 ## Constraints
 
-- 每天 1～2 小时学习时间
-- 前端 Vue 3、React 和 TypeScript 已有生产项目经验
-- 当前能跟随步骤完成后端练习，但基本不能独立阅读大型 Java 项目
-- 两周内优先形成在指导下处理简单后端改动的能力，不追求独立开发复杂模块
-- 采用项目驱动方式：约 40% 阅读 `eao-api`/`eao-front`，约 60% 在课程项目中仿真实践
-- `eao-api` 和 `eao-front` 在桥接课程中保持只读
+- 每天约 1～2 小时；阶段时间仅为估计，以脱稿练习和变式验收决定是否前进。
+- 前端基础可复用；既有 Node.js 和 Java 课程说明接触过相关概念，不能据此推断已经能独立构建。
+- Java / Spring Boot 是唯一后端主线，Vue 3 + TypeScript 承担前端；先学 SQL，再学 MyBatis。既有 JPA 和 Node.js 内容作为参考或选修。
+- 旧课程和学习记录保留；`eao-api`、`eao-front` 可用于只读代码导航，不把公司代码复制进课程项目。
 
 ## Out of scope
 
-- 两周内独立设计大型后端模块或处理高风险生产缺陷
-- 桥接阶段深入 JPA、Flyway、Spring Security、权限、多租户和多数据源内部实现
-- 桥接阶段深入 Redis、MQ、MQTT、WebSocket、TDengine、S3 和 Kubernetes
-- 机器学习或模型训练
-- 同时推进新的 AI 集成功能；完成桥接阶段后再恢复长期主线
+- 因停学而从 HTML、CSS、JavaScript 或全部旧课重新逐课学习。
+- 同时推进 Node.js 与 Java 两套后端主线，或在全栈基础尚未通过验收前开始复杂 Agent 框架。
+- 近期深入分布式中间件、微服务、多 Agent 编排、模型训练，或独立处理高风险生产变更。

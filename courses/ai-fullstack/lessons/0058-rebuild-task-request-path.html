@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 58 课｜脱稿画出任务创建的请求链路</title>
+  <style>
+    :root{--ink:#173432;--muted:#59706a;--paper:#f5f1e8;--card:#fffdf8;--line:#c9d2c7;--accent:#bb5639;--soft:#e9eee7;--dark:#143d3a}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(circle at 90% 0%,#dfe9da 0,transparent 28rem),linear-gradient(90deg,transparent 39px,#b4c4b824 40px,transparent 41px),var(--paper);background-size:auto,40px 40px,auto;font:17px/1.72 "Microsoft YaHei",sans-serif}
+    a{color:#1a685b;text-underline-offset:3px}a:hover{color:var(--accent)}code,pre{font-family:Consolas,"Microsoft YaHei",monospace}code{padding:.12em .3em;background:#e8eee6;border-radius:3px;font-size:.91em}pre{margin:0;overflow:auto;padding:20px;background:#123c39;color:#ecf4e8;font-size:14px;line-height:1.65}pre code{padding:0;background:none;color:inherit}
+    .shell{max-width:1180px;margin:auto;padding:30px 28px 90px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line);font:700 12px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:.13em}.top a{text-decoration:none;color:var(--muted)}.brand{color:var(--accent)}
+    .hero{display:grid;grid-template-columns:1fr 190px;gap:30px;align-items:end;padding:63px 0 52px;border-bottom:2px solid var(--ink)}.eyebrow{color:var(--accent);font:700 13px/1.4 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}.hero h1{max-width:780px;margin:15px 0 16px;font:700 clamp(37px,5vw,68px)/1.15 Georgia,"Microsoft YaHei",serif;letter-spacing:-.045em}.lead{max-width:770px;margin:0;color:#385550;font-size:19px}.stamp{border:2px solid var(--ink);padding:18px;transform:rotate(3deg);text-align:center;font:700 14px/1.65 Consolas,"Microsoft YaHei",monospace}.stamp strong{display:block;font-size:44px;line-height:1;color:var(--accent)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px}.content{min-width:0}.side{padding-top:36px}.side-inner{position:sticky;top:22px;border-left:3px solid var(--accent);padding:3px 0 3px 18px}.side h2{font:700 13px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:.07em}.side a{display:block;margin:9px 0;color:var(--muted);font-size:14px;text-decoration:none}.side p{font-size:13px;color:var(--muted)}
+    section{scroll-margin-top:28px}.section-head{display:flex;align-items:baseline;gap:17px;margin:58px 0 17px}.section-head b{color:var(--accent);font:700 15px Consolas,monospace}.section-head h2{margin:0;font:700 clamp(25px,3vw,33px)/1.3 Georgia,"Microsoft YaHei",serif}.card{border:1px solid var(--line);background:var(--card);padding:24px 28px}.card p:first-child,.card h3:first-child{margin-top:0}.card p:last-child{margin-bottom:0}.goal{border-left:5px solid var(--accent);margin-top:30px}.goal ul{margin:0;padding-left:22px}.goal li{margin:8px 0}.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.meta span{border:1px solid var(--line);padding:5px 10px;color:var(--muted);font-size:13px}
+    .scenario{border-top:5px solid var(--dark)}.scenario h3,.step h3{margin:0 0 12px;font-size:18px}.contract{margin-top:20px}.contract figcaption{margin-bottom:9px;color:var(--muted);font-size:13px}.step{display:grid;grid-template-columns:43px 1fr;gap:16px;margin:14px 0;padding:21px 24px;border:1px solid var(--line);background:var(--card)}.num{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:var(--dark);color:#fff;font:700 14px Consolas,monospace}.step p{margin:4px 0 10px}label{display:block;margin:17px 0 8px;font-size:14px;font-weight:700}textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #aebfb2;border-radius:2px;padding:14px;color:var(--ink);background:#fff;font:15px/1.65 Consolas,"Microsoft YaHei",monospace}textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.note{border-left:4px solid var(--accent);padding:15px 18px;background:#f5e9df;color:#674336}.note strong{color:#873e2b}.reference{margin-top:20px;border:1px solid var(--line);background:var(--soft)}summary{cursor:pointer;padding:14px 18px;font-weight:700}.reference>div{padding:0 18px 18px}.reference p{margin:9px 0}.flow{overflow:auto;margin:12px 0;padding:17px;background:var(--dark);color:#eff5ed;font:14px/1.9 Consolas,"Microsoft YaHei",monospace}.compare{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}.compare th,.compare td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.compare th{color:#24675c}.quiz-item{padding:20px 0;border-bottom:1px solid var(--line)}.quiz-item:last-child{border-bottom:0}.quiz-item h3{margin:0 0 9px;font-size:17px}.quiz-item textarea{min-height:85px}.checklist{list-style:none;padding:0;margin:0}.checklist li{margin:12px 0;padding-left:29px;position:relative}.checklist li:before{content:"□";position:absolute;left:0;color:var(--accent)}.source-list{padding-left:20px}.source-list li{margin:10px 0}.next{margin-top:50px;padding-top:20px;border-top:2px solid var(--ink);color:var(--muted);font-size:15px}
+    @media(max-width:800px){.shell{padding:18px 18px 65px}.hero{grid-template-columns:1fr;padding:42px 0 34px}.stamp{display:none}.layout{grid-template-columns:1fr;gap:0}.side{order:-1;padding-top:18px}.side-inner{position:static;display:flex;flex-wrap:wrap;gap:6px 14px;border-left:0;padding:0}.side h2,.side p{display:none}.side a{margin:0}.section-head{margin-top:42px}.card{padding:20px}.step{grid-template-columns:1fr;padding:18px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{body{background:#fff}.shell{max-width:none;padding:0}.side,.top,.stamp{display:none}.hero{padding:20px 0}.layout{display:block}.card,.step{break-inside:avoid}.reference{break-inside:avoid}textarea{min-height:100px}.section-head{margin-top:30px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top" aria-label="课程导航"><span class="brand">AI FULLSTACK / JAVA TRACK</span><span><a href="../ROADMAP.md">课程路线</a>　·　<a href="0057-mapper-pagination-filters.html">第 57 课</a></span></nav>
+    <header class="hero">
+      <div><div class="eyebrow">RESTART / DIAGNOSIS 01</div><h1>第 58 课<br>脱稿画出任务创建的请求链路</h1><p class="lead">先不写新框架代码。从你熟悉的 Vue 表单出发，判断一个“保存任务”请求怎样进入 Java 后端、保存数据，再回到页面。</p><div class="meta"><span>预计 45～60 分钟</span><span>第一周 · 会话 1</span><span>不查旧课先作答</span></div></div>
+      <div class="stamp"><strong>01</strong>能力诊断<br>独立先行</div>
+    </header>
+    <div class="layout">
+      <main class="content">
+        <section class="card goal" aria-labelledby="goal-title"><h2 id="goal-title">本课胜利点</h2><ul><li>画出一次创建任务请求的主要往返路径，并说清每层负责什么。</li><li>给出最小 HTTP 输入、成功输出和空标题失败路径。</li><li>指出要用什么证据证明设计成立，并记录哪些部分需要提示。</li></ul><p>这是一节诊断课。答案不完整很正常；关键是区分自己已经会的和仍需练的。</p></section>
+
+        <section id="scenario"><div class="section-head"><b>00</b><h2>先看任务，不看答案</h2></div><div class="card scenario"><h3>场景：创建一条待办任务</h3><p>用户在 Vue 页面输入“整理周报”，点击“保存”。页面应显示新任务；以后接上数据库后，刷新页面仍能看到它。第一周先分析链路，下一课再实现最小 Java API。</p><figure class="contract"><figcaption>本课约定的最小 HTTP 契约；它说明外部可见行为，内部怎样实现由你判断。</figcaption><pre><code>POST /api/tasks
+Content-Type: application/json
+
+{"title":"整理周报"}
+
+成功：201 Created
+{"id":42,"title":"整理周报","status":"TODO"}
+
+标题为空：400 Bad Request</code></pre></figure><p>这里的 <code>POST</code> 表示提交新资源，<code>201</code> 表示创建成功；<code>400</code> 表示请求内容不符合约定。<code>42</code> 只是示例 ID，不要求数据库真的生成这个数字。</p></div></section>
+
+        <section id="attempt"><div class="section-head"><b>01</b><h2>脱稿作答</h2></div><p class="note"><strong>先独立写 15 分钟。</strong>不要打开第 57 课、旧项目代码或下方参考。卡住时只写“我认为这里由谁负责”与“不确定”。输入框不会自动保存，完成后请复制答案发给我。</p>
+          <div class="step"><div class="num">1</div><div><h3>画出往返路径</h3><p>从点击保存开始，用箭头写到“页面显示新任务”为止。写出谁接收 HTTP、谁决定业务行为、谁负责存储、数据怎样返回。</p><label for="path">我的请求链路</label><textarea id="path" placeholder="Vue 页面 → …… → 页面显示新任务"></textarea></div></div>
+          <div class="step"><div class="num">2</div><div><h3>给每层分配职责</h3><p>分别说明 Vue 页面、Controller、Service、Mapper/Repository、数据库各做一件什么事。若你认为某层可以省略，请写出原因。</p><label for="roles">我的职责判断</label><textarea id="roles" placeholder="Vue：……&#10;Controller：……&#10;Service：……"></textarea></div></div>
+          <div class="step"><div class="num">3</div><div><h3>找失败路径和验证证据</h3><p>标题是空字符串时，请求应在哪里被拒绝？后端返回什么？前端如何呈现？再写出一个自动化检查和一个实际 HTTP 验证。</p><label for="failure">我的失败路径与验证方法</label><textarea id="failure" placeholder="空标题 → ……&#10;自动化检查：……&#10;HTTP 验证：……"></textarea></div></div>
+          <details class="reference"><summary>只在作答后打开：第一层提示</summary><div><p>沿着你熟悉的 Axios 请求往后追：哪个 Java 类负责 URL？哪个对象处理“能否创建”的规则？谁把对象写入存储？响应又怎样回到 Vue？</p></div></details>
+          <details class="reference"><summary>仍卡住时打开：第二层提示</summary><div><p>可尝试按「Vue → HTTP → Controller → Service → 数据访问 → 存储 → 响应 → Vue」列出节点。先不纠结 Java 类名，重点是职责和数据方向。</p></div></details>
+        </section>
+
+        <section id="compare"><div class="section-head"><b>02</b><h2>对照参考，再修正自己的图</h2></div><p>先比较路径是否漏掉边界，再看每层为什么存在。下图是<strong>未来接入 PostgreSQL 后的目标链路</strong>；下一课的最小 API 会暂用内存存储，不会假装已有数据库。</p><details class="reference"><summary>展开参考链路与职责</summary><div><div class="flow">Vue 表单 → POST /api/tasks → Controller → Service → Mapper → PostgreSQL<br>Vue 页面 ← JSON + 201 ← Controller ← Service ← Mapper ← PostgreSQL</div><table class="compare"><thead><tr><th>位置</th><th>职责</th><th>前端类比</th></tr></thead><tbody><tr><td>Vue 页面</td><td>收集标题、发请求、展示成功或错误</td><td>表单组件 + API 调用</td></tr><tr><td>Controller</td><td>匹配 URL 和 HTTP 方法，读取 JSON，形成 HTTP 响应</td><td>API 的入口适配器</td></tr><tr><td>Service</td><td>执行创建任务的业务规则，协调存储</td><td>可复用的业务函数</td></tr><tr><td>Mapper</td><td>把读写操作交给数据库；具体 SQL 在后续课程学习</td><td>数据访问封装</td></tr><tr><td>PostgreSQL</td><td>持久保存任务记录</td><td>持久数据源</td></tr></tbody></table><p>空标题可在请求参数校验处被拒绝；如果业务规则还有更强限制，也应由 Service 保证。对于本课约定，客户端看到 <code>400</code>，Vue 保留输入并提示用户修正。不要把“前端禁用按钮”当作唯一校验。</p></div></details><p class="note">如果你把数据库写成了“内存数组”，说明想到了下一课的最小实现；它适合练习，但重启应用后数据会消失，不能满足最终“刷新后仍存在”的产品目标。</p></section>
+
+        <section id="quiz"><div class="section-head"><b>03</b><h2>三道思考题</h2></div><div class="card"><p>先自己写，再展开提示核对。答案不需要与参考措辞一致，只要能讲清理由。</p>
+          <div class="quiz-item"><h3>Q1 · Controller 为什么不直接写数据库？</h3><textarea aria-label="Q1 回答" placeholder="我的判断……"></textarea><details class="reference"><summary>参考判断</summary><div><p>Controller 负责 HTTP 输入输出，数据读写由数据访问层承担。创建规则留在 Service 后，其他入口也能复用，Controller 测试可以集中验证状态码和 JSON。小练习可以暂时简化，但要知道这种简化的边界。</p></div></details></div>
+          <div class="quiz-item"><h3>Q2 · 成功返回 201，但标题为空返回 400，分别在表达什么？</h3><textarea aria-label="Q2 回答" placeholder="我的判断……"></textarea><details class="reference"><summary>参考判断</summary><div><p><code>201</code> 告诉客户端新任务已创建，可用响应中的 ID 更新页面。<code>400</code> 说明请求内容有问题，客户端应提示用户修改。状态码和响应体一起构成前后端可验证的契约。</p></div></details></div>
+          <div class="quiz-item"><h3>Q3 · 怎样证明“保存”真的成功，而不只是页面看起来成功？</h3><textarea aria-label="Q3 回答" placeholder="我的判断……"></textarea><details class="reference"><summary>参考判断</summary><div><p>至少用后端测试确认请求状态与返回数据，再用真实 HTTP 请求检查运行中的服务。接入数据库后，还要重新查询或重启应用后查询，证明数据确实持久化。单看前端提示无法证明后端已保存。</p></div></details></div>
+        </div></section>
+
+        <section id="finish"><div class="section-head"><b>04</b><h2>交付与复现</h2></div><div class="card"><h3>请把这三项发给我</h3><ul class="checklist"><li>你的请求链路和各层职责；标出不确定的节点。</li><li>空标题的失败路径，以及你会怎样验证成功和失败。</li><li>自评：哪些是独立完成、哪些看了提示、哪些仍不能解释。</li></ul><p>我会根据你的答案安排第 59 课的难度，不会仅凭“做完课件”判断已掌握。隔 24～72 小时，可不看本页再画一次链路，并尝试加入一个 <code>dueDate</code> 字段，指出哪些层需要变化。</p></div></section>
+
+        <section id="sources"><div class="section-head"><b>05</b><h2>需要时查阅的一手资料</h2></div><div class="card"><ul class="source-list"><li><a href="https://spring.io/guides/gs/rest-service/">Spring 官方：构建 REST 服务</a>——看请求如何由 Controller 处理并返回 JSON。</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html">Spring Framework：请求映射</a>——需要确认 URL 与 HTTP 方法怎样对应 Java 方法时再读。</li></ul><p>资料用于核对和解惑；请先完成自己的链路图，不必把整篇文档读完。</p></div></section>
+        <p class="next">下一课（第 59 课）：在独立练习目录实现最小的 <code>GET /api/tasks</code> 与 <code>POST /api/tasks</code>，先使用内存存储，用测试和真实 HTTP 请求验证。若本课诊断发现关键断层，下一课会先针对该断层补练。</p>
+      </main>
+      <aside class="side" aria-label="本页目录"><div class="side-inner"><h2>本页路线</h2><a href="#scenario">00 · 场景</a><a href="#attempt">01 · 脱稿作答</a><a href="#compare">02 · 参考对照</a><a href="#quiz">03 · 思考题</a><a href="#finish">04 · 交付与复现</a><a href="#sources">05 · 一手资料</a><p>先作答，后看提示。<br>进度以证据为准。</p></div></aside>
+    </div>
+  </div>
+</body>
+</html>
