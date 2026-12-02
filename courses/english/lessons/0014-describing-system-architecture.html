@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 14 课：描述系统架构和组件关系</title>
+  <style>
+    :root { --text:#1a1a1a; --muted:#6b6b6b; --accent:#b45309; --bg:#fafaf8; --border:#e2e2dc; --code:#f4f4f0; --success:#16a34a; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font:18px/1.7 Georgia,'Times New Roman',serif; color:var(--text); background:var(--bg); max-width:680px; margin:0 auto; padding:4rem 2rem 6rem; }
+    .breadcrumb,.tag,h2,.goal,.vocab,.review,.step,.pattern,.callout,.warn,.practice,.writing-help,.quiz,.teacher { font-family:'Helvetica Neue',Arial,sans-serif; }
+    .breadcrumb { font-size:.78rem; color:var(--muted); margin-bottom:2.5rem; letter-spacing:.02em; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.1em; padding:3px 9px; border-radius:3px; background:#fef3c7; color:var(--accent); margin-bottom:.9rem; }
+    h1 { font-size:2.1rem; font-weight:normal; line-height:1.25; margin-bottom:.4rem; }
+    .subtitle { font-style:italic; color:var(--muted); font-size:1.05rem; margin-bottom:3rem; }
+    h2 { font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:2.8rem 0 1rem; }
+    p { margin-bottom:1rem; }
+    .goal,.practice { border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; background:white; margin:1.5rem 0; }
+    .goal ul,.summary ul { padding-left:1.25rem; }
+    .goal li,.summary li { margin:.35rem 0; }
+    .vocab { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .review { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+    .card { border:1px solid var(--border); border-radius:7px; padding:.85rem; background:white; cursor:pointer; transition:background .12s,border-color .12s; }
+    .card:hover { border-color:var(--accent); }
+    .card.on { border-color:var(--accent); background:#fffbeb; }
+    .word { display:flex; align-items:center; justify-content:space-between; gap:.4rem; color:var(--accent); font-weight:700; }
+    .speak-btn { flex:none; border:1px solid var(--border); border-radius:5px; padding:.1rem .4rem; background:white; cursor:pointer; font-size:.85rem; }
+    .speak-btn:hover:not(:disabled),.speak-btn:focus-visible { border-color:var(--accent); outline-color:var(--accent); }
+    .speak-btn:disabled { cursor:not-allowed; opacity:.5; }
+    .speech-status:empty { display:none; }
+    .example { display:block; color:var(--muted); font-size:.75rem; margin-top:.3rem; }
+    .meaning { display:none; font-size:.83rem; margin-top:.45rem; }
+    .card.on .meaning { display:block; }
+    .review .card { padding:.75rem .85rem; }
+    .pattern { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .row { padding:1rem 1.2rem; border-bottom:1px solid var(--border); }
+    .row:last-child { border-bottom:0; }
+    .en { font:1.08rem Georgia,serif; margin:.4rem 0; }
+    .zh,.hint { font-size:.84rem; color:var(--muted); }
+    .blank { color:var(--accent); border-bottom:2px dotted var(--accent); }
+    .callout,.warn,.step { border-left:3px solid var(--accent); padding:.75rem 1.1rem; background:#fffbeb; margin:1.2rem 0; font-size:.9rem; line-height:1.6; }
+    .warn { border-left-color:#d97706; }
+    textarea { width:100%; min-height:130px; padding:.6rem; font:1rem Georgia,serif; border:1px solid var(--border); border-radius:6px; resize:vertical; }
+    .writing-help { margin-top:1.25rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.9rem; line-height:1.6; }
+    .writing-help > p { margin-bottom:.7rem; }
+    .writing-hint { border:1px solid var(--border); border-radius:6px; padding:.65rem .85rem; margin-top:.5rem; background:var(--bg); }
+    .writing-hint summary { cursor:pointer; font-weight:700; color:var(--accent); }
+    .writing-hint[open] summary { margin-bottom:.65rem; }
+    .writing-hint p { margin:.45rem 0; }
+    .writing-hint ol { padding-left:1.3rem; }
+    .quiz { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .quiz-header { padding:.6rem 1.1rem; background:var(--code); font-size:.72rem; font-weight:700; letter-spacing:.1em; color:var(--muted); }
+    .quiz-q { padding:1rem 1.1rem; border-top:1px solid var(--border); }
+    .quiz-question { font:.95rem/1.6 Georgia,serif; margin-bottom:.7rem; }
+    .quiz-options { display:flex; gap:.45rem; flex-wrap:wrap; }
+    .quiz-btn { font:.83rem 'Helvetica Neue',Arial,sans-serif; padding:.35rem .8rem; border:1px solid var(--border); border-radius:4px; background:white; cursor:pointer; }
+    .quiz-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .quiz-btn.correct { color:var(--success); border-color:var(--success); background:#f0fdf4; }
+    .quiz-btn.wrong { color:#dc2626; border-color:#dc2626; background:#fef2f2; }
+    .quiz-explain { display:none; color:var(--muted); font-size:.83rem; margin-top:.6rem; padding-top:.6rem; border-top:1px dashed var(--border); }
+    .quiz-explain.show { display:block; }
+    hr { border:0; border-top:1px solid var(--border); margin:2.5rem 0; }
+    .teacher { padding:1rem 1.1rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; font-size:.88rem; }
+    @media(max-width:520px) { .vocab { grid-template-columns:1fr; } .review { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="breadcrumb">程序员英语实战 › 第 14 课（共 N 课）</div>
+  <div class="tag">第 14 课 · 词汇强化 + 架构表达</div>
+  <h1>用英文描述系统架构和组件关系</h1>
+  <p class="subtitle">用短句说清系统有哪些部分，以及请求怎样经过它们。</p>
+
+  <div class="goal">
+    <strong>本课目标</strong>
+    <ul>
+      <li>认识 12 个描述系统结构和请求流程的常用词。</li>
+      <li>复习 6 个与技术选择有关的词。</li>
+      <li>能用三句短句介绍一个熟悉系统的组件和请求方向。</li>
+    </ul>
+  </div>
+
+  <h2>本课先背：12 个架构词</h2>
+  <p>先看英文和例句，试着回忆意思；点击喇叭听发音，点击卡片核对中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="vocab">
+    <div class="card"><span class="word">architecture</span><span class="example">This is the system architecture.</span><span class="meaning">系统架构</span></div>
+    <div class="card"><span class="word">component</span><span class="example">The API is one component.</span><span class="meaning">组件、组成部分</span></div>
+    <div class="card"><span class="word">client</span><span class="example">The client sends a request.</span><span class="meaning">客户端</span></div>
+    <div class="card"><span class="word">server</span><span class="example">The server handles requests.</span><span class="meaning">服务器</span></div>
+    <div class="card"><span class="word">service</span><span class="example">The service reads data.</span><span class="meaning">服务</span></div>
+    <div class="card"><span class="word">database</span><span class="example">The database stores users.</span><span class="meaning">数据库</span></div>
+    <div class="card"><span class="word">request</span><span class="example">The request goes to the API.</span><span class="meaning">请求</span></div>
+    <div class="card"><span class="word">response</span><span class="example">The API returns a response.</span><span class="meaning">响应</span></div>
+    <div class="card"><span class="word">endpoint</span><span class="example">This endpoint returns users.</span><span class="meaning">接口端点</span></div>
+    <div class="card"><span class="word">flow</span><span class="example">Here is the request flow.</span><span class="meaning">流程、流向</span></div>
+    <div class="card"><span class="word">send</span><span class="example">We send a request.</span><span class="meaning">发送</span></div>
+    <div class="card"><span class="word">return</span><span class="example">We return a response.</span><span class="meaning">返回</span></div>
+  </div>
+
+  <h2>间隔复习：6 个旧词</h2>
+  <p>看到英文先回忆含义；可以点喇叭跟读，再点卡片检查中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="review">
+    <div class="card"><span class="word">decision</span><span class="example">We made a decision.</span><span class="meaning">决定、决策</span></div>
+    <div class="card"><span class="word">requirement</span><span class="example">This is a requirement.</span><span class="meaning">需求、要求</span></div>
+    <div class="card"><span class="word">constraint</span><span class="example">Time is a constraint.</span><span class="meaning">限制条件</span></div>
+    <div class="card"><span class="word">reliable</span><span class="example">We need a reliable service.</span><span class="meaning">可靠的</span></div>
+    <div class="card"><span class="word">performance</span><span class="example">We measure performance.</span><span class="meaning">性能</span></div>
+    <div class="card"><span class="word">approach</span><span class="example">This approach is simple.</span><span class="meaning">方法、路径</span></div>
+  </div>
+
+  <h2>先说组成，再说方向</h2>
+  <p>描述系统时，先点名主要部分，再顺着一次请求说“谁把什么发给谁”。下面是一个示例系统，不代表你的真实项目：</p>
+  <div class="callout"><strong>示例主线：</strong>client → API service → database → API service → client。先找到参与的部分，再沿箭头说请求和响应，句子就不会太长。</div>
+  <p class="hint">拓展阅读：<a href="https://c4model.com/diagrams/container">C4 模型的容器图说明</a>展示了如何描述系统里的应用、数据存储和它们之间的通信。本课只练最基本的英文表达，不要求画图。</p>
+
+  <h2>描述架构的三句话</h2>
+  <div class="pattern">
+    <div class="row"><p class="en">Our system has <span class="blank">___</span>.</p><p class="zh">我们的系统有 ___。</p></div>
+    <div class="row"><p class="en">The client sends a request to <span class="blank">___</span>.</p><p class="zh">客户端向 ___ 发送请求。</p></div>
+    <div class="row"><p class="en">The service reads data from <span class="blank">___</span> and returns a response.</p><p class="zh">服务从 ___ 读取数据，并返回响应。</p></div>
+  </div>
+  <div class="callout"><strong>记住方向：</strong><em>send ... to ...</em> 表示“发送到”，<em>read ... from ...</em> 表示“从……读取”，<em>return ... to ...</em> 表示“返回给”。说架构时，动词比堆技术名词更能帮助听者理解关系。</div>
+
+  <h2>轮到你了</h2>
+  <div class="step"><strong>步骤 1：</strong>点击词卡核对至少 8 个新词，再复习 6 个旧词；不确定读音就点喇叭跟读。</div>
+  <div class="step"><strong>步骤 2：</strong>选一个你熟悉的系统，写下真实存在的 2～3 个部分；也可以先用上面的示例系统练习。</div>
+  <div class="step"><strong>步骤 3：</strong>先写三句短句：有哪些部分、谁发请求、谁返回响应。写出来后再尝试使用至少 4 个新词。</div>
+  <div class="practice">
+    <textarea placeholder="Our system has ...&#10;The client sends a request to ...&#10;The service reads data from ... and returns a response."></textarea>
+    <p class="hint">练习框不会保存内容；想保留自己的句子，请复制到笔记。不要把示例系统当作自己的真实项目。</p>
+    <div class="writing-help">
+      <p><strong>卡住时按顺序打开提示。</strong>先用中文想清楚，再借用英文句型，最后核对完整示例。</p>
+      <details class="writing-hint">
+        <summary>提示 1：先用中文回答三个问题</summary>
+        <ol>
+          <li>系统里有哪些部分？例如：客户端、API 服务、数据库。</li>
+          <li>谁发起请求，请求发到哪里？</li>
+          <li>服务从哪里取数据，结果返回给谁？</li>
+        </ol>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 2：把答案填进英文短句</summary>
+        <p class="en">Our system has ___.</p><p class="zh">填入 2～3 个真实组件，例如 a client, an API service, and a database。</p>
+        <p class="en">The client sends a request to ___.</p><p class="zh">填入接收请求的部分，例如 the API service。</p>
+        <p class="en">The service reads data from ___ and returns a response.</p><p class="zh">填入数据来源，例如 the database。如果真实流程不同，请调整动词和方向。</p>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 3：查看完整示例</summary>
+        <p class="hint">这是虚构的简单系统，只用来展示句子写法。</p>
+        <p class="en">Our system has a client, an API service, and a database.</p><p class="zh">我们的系统有客户端、API 服务和数据库。</p>
+        <p class="en">The client sends a request to the API service.</p><p class="zh">客户端向 API 服务发送请求。</p>
+        <p class="en">The service reads data from the database and returns a response to the client.</p><p class="zh">服务从数据库读取数据，并向客户端返回响应。</p>
+        <p class="hint">自己写时只保留句子结构，按实际系统替换组件和流向。</p>
+      </details>
+    </div>
+  </div>
+
+  <h2>词汇与场景测验</h2>
+  <div class="quiz">
+    <div class="quiz-header">快速测验 · 三题</div>
+    <div class="quiz-q" id="q1"><p class="quiz-question">1. 在示例系统中，client 做什么？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q1',this,true,'client 发起请求，API 服务再处理它。')">发送请求</button><button class="quiz-btn" onclick="answer('q1',this,false,'示例中数据由 database 保存。')">存储数据</button><button class="quiz-btn" onclick="answer('q1',this,false,'部署服务不是本例中 client 的动作。')">部署服务</button></div><div class="quiz-explain" id="q1-explain"></div></div>
+    <div class="quiz-q" id="q2"><p class="quiz-question">2. “The service reads data from the database.” 数据从哪里流向哪里？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q2',this,false,'from the database 表示来源是数据库。')">服务到数据库</button><button class="quiz-btn" onclick="answer('q2',this,true,'from 指来源：服务从数据库读取数据。')">数据库到服务</button><button class="quiz-btn" onclick="answer('q2',this,false,'这个句子没有提到客户端。')">客户端到服务</button></div><div class="quiz-explain" id="q2-explain"></div></div>
+    <div class="quiz-q" id="q3"><p class="quiz-question">3. 向同事介绍系统时，怎样让组件关系更清楚？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q3',this,false,'凭空增加服务会让描述偏离真实系统。')">凭空添加服务</button><button class="quiz-btn" onclick="answer('q3',this,false,'只列名称不能说明请求的方向。')">只列出技术名</button><button class="quiz-btn" onclick="answer('q3',this,true,'说出谁向谁发送请求、谁返回结果，听者才能理解关系。')">说明组件关系</button></div><div class="quiz-explain" id="q3-explain"></div></div>
+  </div>
+
+  <h2>本课总结</h2>
+  <div class="summary"><ul><li>先说系统有哪些 component，再说 request 和 response 的方向。</li><li>用 send ... to ...、read ... from ...、return ... to ... 描述关系。</li><li>示例只是练句型；介绍真实项目时要按真实组件和数据流改写。</li></ul></div>
+  <hr>
+  <div class="teacher"><strong>有疑问吗？</strong><p>下一课将学习用英文描述 API 的输入、输出和常见错误，继续练习简短而准确的技术表达。</p></div>
+  <script>
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('on'));
+      const speechStatus = card.parentElement.previousElementSibling;
+      const wordElement = card.querySelector('.word');
+      const word = wordElement.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'speak-btn';
+      button.textContent = '🔊';
+      button.setAttribute('aria-label', `播放 ${word} 的英文读音`);
+      button.title = `播放 ${word} 的英文读音`;
+      button.disabled = !canSpeak;
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        speechStatus.textContent = '';
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.onerror = event => {
+          if (event.error !== 'canceled' && event.error !== 'interrupted') {
+            speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+          }
+        };
+        try {
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        } catch {
+          speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+        }
+      });
+      wordElement.appendChild(button);
+    });
+    if (!canSpeak) document.querySelectorAll('.speech-status').forEach(status => {
+      status.textContent = '当前浏览器不支持语音播放。';
+    });
+    function answer(id, button, isCorrect, explanation) {
+      const question = document.getElementById(id);
+      if (question.dataset.answered) return;
+      question.dataset.answered = '1';
+      question.querySelectorAll('.quiz-btn').forEach(option => { option.disabled = true; });
+      button.classList.add(isCorrect ? 'correct' : 'wrong');
+      const explanationElement = document.getElementById(id + '-explain');
+      explanationElement.textContent = (isCorrect ? '正确。' : '错误。') + ' ' + explanation;
+      explanationElement.classList.add('show');
+    }
+  </script>
+</body>
+</html>
