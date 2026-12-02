@@ -8,7 +8,7 @@
     :root { --text:#1a1a1a; --muted:#6b6b6b; --accent:#b45309; --bg:#fafaf8; --border:#e2e2dc; --code:#f4f4f0; --success:#16a34a; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font:18px/1.7 Georgia,'Times New Roman',serif; color:var(--text); background:var(--bg); max-width:680px; margin:0 auto; padding:4rem 2rem 6rem; }
-    .breadcrumb,.tag,h2,.goal,.vocab,.review,.step,.pattern,.callout,.warn,.practice,.quiz,.teacher { font-family:'Helvetica Neue',Arial,sans-serif; }
+    .breadcrumb,.tag,h2,.goal,.vocab,.review,.step,.pattern,.callout,.warn,.practice,.writing-help,.quiz,.teacher { font-family:'Helvetica Neue',Arial,sans-serif; }
     .breadcrumb { font-size:.78rem; color:var(--muted); margin-bottom:2.5rem; letter-spacing:.02em; }
     .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.1em; padding:3px 9px; border-radius:3px; background:#fef3c7; color:var(--accent); margin-bottom:.9rem; }
     h1 { font-size:2.1rem; font-weight:normal; line-height:1.25; margin-bottom:.4rem; }
@@ -23,7 +23,11 @@
     .card { border:1px solid var(--border); border-radius:7px; padding:.85rem; background:white; cursor:pointer; transition:background .12s,border-color .12s; }
     .card:hover { border-color:var(--accent); }
     .card.on { border-color:var(--accent); background:#fffbeb; }
-    .word { display:block; color:var(--accent); font-weight:700; }
+    .word { display:flex; align-items:center; justify-content:space-between; gap:.4rem; color:var(--accent); font-weight:700; }
+    .speak-btn { flex:none; border:1px solid var(--border); border-radius:5px; padding:.1rem .4rem; background:white; cursor:pointer; font-size:.85rem; }
+    .speak-btn:hover:not(:disabled),.speak-btn:focus-visible { border-color:var(--accent); outline-color:var(--accent); }
+    .speak-btn:disabled { cursor:not-allowed; opacity:.5; }
+    .speech-status:empty { display:none; }
     .example { display:block; color:var(--muted); font-size:.75rem; margin-top:.3rem; }
     .meaning { display:none; font-size:.83rem; margin-top:.45rem; }
     .card.on .meaning { display:block; }
@@ -37,6 +41,13 @@
     .callout,.warn,.step { border-left:3px solid var(--accent); padding:.75rem 1.1rem; background:#fffbeb; margin:1.2rem 0; font-size:.9rem; line-height:1.6; }
     .warn { border-left-color:#d97706; }
     textarea { width:100%; min-height:130px; padding:.6rem; font:1rem Georgia,serif; border:1px solid var(--border); border-radius:6px; resize:vertical; }
+    .writing-help { margin-top:1.25rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.9rem; line-height:1.6; }
+    .writing-help > p { margin-bottom:.7rem; }
+    .writing-hint { border:1px solid var(--border); border-radius:6px; padding:.65rem .85rem; margin-top:.5rem; background:var(--bg); }
+    .writing-hint summary { cursor:pointer; font-weight:700; color:var(--accent); }
+    .writing-hint[open] summary { margin-bottom:.65rem; }
+    .writing-hint p { margin:.45rem 0; }
+    .writing-hint ol { padding-left:1.3rem; }
     .quiz { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
     .quiz-header { padding:.6rem 1.1rem; background:var(--code); font-size:.72rem; font-weight:700; letter-spacing:.1em; color:var(--muted); }
     .quiz-q { padding:1rem 1.1rem; border-top:1px solid var(--border); }
@@ -69,7 +80,8 @@
   </div>
 
   <h2>本课先背：12 个决策说明词</h2>
-  <p>先读英文词和例句，试着回忆中文；点击卡片后再核对释义。</p>
+  <p>先读英文词和例句，试着回忆中文；点击喇叭听发音，点击卡片核对释义。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
   <div class="vocab">
     <div class="card"><span class="word">decision</span><span class="example">We made a decision.</span><span class="meaning">决定、决策</span></div>
     <div class="card"><span class="word">rationale</span><span class="example">Here is the rationale.</span><span class="meaning">决策理由、依据</span></div>
@@ -86,7 +98,8 @@
   </div>
 
   <h2>间隔复习：6 个方案词</h2>
-  <p>先看英文词和例句回忆含义，再点击卡片翻开中文释义。</p>
+  <p>先看英文词和例句回忆含义；可以点击喇叭跟读，再点击卡片翻开中文释义。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
   <div class="review">
     <div class="card"><span class="word">proposal</span><span class="example">I have a proposal.</span><span class="meaning">方案建议</span></div>
     <div class="card"><span class="word">approach</span><span class="example">This approach is simpler.</span><span class="meaning">方法、路径</span></div>
@@ -107,8 +120,39 @@
   <h2>轮到你了</h2>
   <div class="step"><strong>步骤 1：</strong>点击词卡核对至少 8 个新词，再用复习卡回忆旧词。</div>
   <div class="step"><strong>步骤 2：</strong>选一个技术决策，例如“为什么选缓存”或“为什么分阶段发布”。</div>
-  <div class="step"><strong>步骤 3：</strong>用三句话说明决策、rationale 和 evidence；至少使用 4 个新词。</div>
-  <div class="practice"><textarea placeholder="We decided to ...&#10;The rationale is ...&#10;The evidence is ..."></textarea><p class="hint">没有实际测量数据时，不要把 assumption 说成已验证的事实。</p></div>
+  <div class="step"><strong>步骤 3：</strong>先用三句话说明决策、rationale 和 evidence；写出来后，再尝试加入至少 4 个新词。</div>
+  <div class="practice">
+    <textarea placeholder="We decided to ...&#10;The rationale is ...&#10;The evidence is ..."></textarea>
+    <p class="hint">没有实际测量数据时，不要把 assumption 说成已验证的事实。</p>
+    <div class="writing-help">
+      <p><strong>写不出来时，按顺序打开提示。</strong>先用自己的话试写一句；不会的词可以暂时用中文占位。</p>
+      <details class="writing-hint">
+        <summary>提示 1：先想清楚中文意思</summary>
+        <ol>
+          <li>我们选了什么？例如：给常用请求加缓存。</li>
+          <li>为什么选它？例如：希望缩短响应时间。</li>
+          <li>有什么实际测试结果？如果还没有，就说明这只是待验证的想法。</li>
+        </ol>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 2：把想法填进三句英文</summary>
+        <p class="en">We decided to use ___.</p><p class="zh">我们决定使用 ___。</p>
+        <p class="en">The rationale is ___.</p><p class="zh">理由是 ___。</p>
+        <p class="en">The evidence is ___.</p><p class="zh">实际证据是 ___。</p>
+        <p class="hint">如果没有测试结果，第三句改为：</p>
+        <p class="en">We do not have evidence yet, so we will test this assumption with a benchmark.</p><p class="zh">我们还没有证据，会用基准测试验证这个假设。</p>
+        <p class="hint">先替换空格里的内容，写短句即可；证据要来自自己的项目。</p>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 3：查看一份完整示例</summary>
+        <p class="hint">以下是假设案例：某接口加缓存后，示例测试中的平均响应时间从 500 ms 降到 300 ms。数字只用于展示写法。</p>
+        <p class="en">We decided to use a cache for common requests.</p><p class="zh">我们决定为常用请求使用缓存。</p>
+        <p class="en">The rationale is to improve performance.</p><p class="zh">理由是改善性能。</p>
+        <p class="en">The evidence is a benchmark: average response time fell from 500 ms to 300 ms.</p><p class="zh">证据是一项基准测试：平均响应时间从 500 毫秒降到 300 毫秒。</p>
+        <p class="hint">写自己的决策时，请替换场景和数据；没有测试结果就使用提示 2 的“尚待验证”句式。</p>
+      </details>
+    </div>
+  </div>
 
   <h2>词汇与场景测验</h2>
   <div class="quiz">
@@ -123,7 +167,42 @@
   <hr>
   <div class="teacher"><strong>有疑问吗？</strong><p>下一课将学习如何用英文描述系统架构和组件关系，继续把技术词汇放进真实工作表达中。</p></div>
   <script>
-    document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => card.classList.toggle('on')));
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('on'));
+      const speechStatus = card.parentElement.previousElementSibling;
+      const wordElement = card.querySelector('.word');
+      const word = wordElement.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'speak-btn';
+      button.textContent = '🔊';
+      button.setAttribute('aria-label', `播放 ${word} 的英文读音`);
+      button.title = `播放 ${word} 的英文读音`;
+      button.disabled = !canSpeak;
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        speechStatus.textContent = '';
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.onerror = event => {
+          if (event.error !== 'canceled' && event.error !== 'interrupted') {
+            speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+          }
+        };
+        try {
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        } catch {
+          speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+        }
+      });
+      wordElement.appendChild(button);
+    });
+    if (!canSpeak) document.querySelectorAll('.speech-status').forEach(status => {
+      status.textContent = '当前浏览器不支持语音播放。';
+    });
     function answer(id, button, isCorrect, explanation) {
       const question = document.getElementById(id);
       if (question.dataset.answered) return;
