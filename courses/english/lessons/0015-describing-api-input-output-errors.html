@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 15 课：描述 API 的输入、输出和错误</title>
+  <style>
+    :root { --text:#1a1a1a; --muted:#6b6b6b; --accent:#b45309; --bg:#fafaf8; --border:#e2e2dc; --code:#f4f4f0; --success:#16a34a; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font:18px/1.7 Georgia,'Times New Roman',serif; color:var(--text); background:var(--bg); max-width:680px; margin:0 auto; padding:4rem 2rem 6rem; }
+    .breadcrumb,.tag,h2,.goal,.vocab,.review,.step,.pattern,.callout,.warn,.practice,.writing-help,.quiz,.teacher { font-family:'Helvetica Neue',Arial,sans-serif; }
+    .breadcrumb { font-size:.78rem; color:var(--muted); margin-bottom:2.5rem; letter-spacing:.02em; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.1em; padding:3px 9px; border-radius:3px; background:#fef3c7; color:var(--accent); margin-bottom:.9rem; }
+    h1 { font-size:2.1rem; font-weight:normal; line-height:1.25; margin-bottom:.4rem; }
+    .subtitle { font-style:italic; color:var(--muted); font-size:1.05rem; margin-bottom:3rem; }
+    h2 { font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:2.8rem 0 1rem; }
+    p { margin-bottom:1rem; }
+    .goal,.practice { border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; background:white; margin:1.5rem 0; }
+    .goal ul,.summary ul { padding-left:1.25rem; }
+    .goal li,.summary li { margin:.35rem 0; }
+    .vocab { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .review { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+    .card { border:1px solid var(--border); border-radius:7px; padding:.85rem; background:white; cursor:pointer; transition:background .12s,border-color .12s; }
+    .card:hover { border-color:var(--accent); }
+    .card.on { border-color:var(--accent); background:#fffbeb; }
+    .word { display:flex; align-items:center; justify-content:space-between; gap:.4rem; color:var(--accent); font-weight:700; }
+    .speak-btn { flex:none; border:1px solid var(--border); border-radius:5px; padding:.1rem .4rem; background:white; cursor:pointer; font-size:.85rem; }
+    .speak-btn:hover:not(:disabled),.speak-btn:focus-visible { border-color:var(--accent); outline-color:var(--accent); }
+    .speak-btn:disabled { cursor:not-allowed; opacity:.5; }
+    .speech-status:empty { display:none; }
+    .example { display:block; color:var(--muted); font-size:.75rem; margin-top:.3rem; }
+    .meaning { display:none; font-size:.83rem; margin-top:.45rem; }
+    .card.on .meaning { display:block; }
+    .review .card { padding:.75rem .85rem; }
+    .pattern { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .row { padding:1rem 1.2rem; border-bottom:1px solid var(--border); }
+    .row:last-child { border-bottom:0; }
+    .en { font:1.08rem Georgia,serif; margin:.4rem 0; }
+    .zh,.hint { font-size:.84rem; color:var(--muted); }
+    .blank { color:var(--accent); border-bottom:2px dotted var(--accent); }
+    .callout,.warn,.step { border-left:3px solid var(--accent); padding:.75rem 1.1rem; background:#fffbeb; margin:1.2rem 0; font-size:.9rem; line-height:1.6; }
+    .warn { border-left-color:#d97706; }
+    textarea { width:100%; min-height:130px; padding:.6rem; font:1rem Georgia,serif; border:1px solid var(--border); border-radius:6px; resize:vertical; }
+    .writing-help { margin-top:1.25rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.9rem; line-height:1.6; }
+    .writing-help > p { margin-bottom:.7rem; }
+    .writing-hint { border:1px solid var(--border); border-radius:6px; padding:.65rem .85rem; margin-top:.5rem; background:var(--bg); }
+    .writing-hint summary { cursor:pointer; font-weight:700; color:var(--accent); }
+    .writing-hint[open] summary { margin-bottom:.65rem; }
+    .writing-hint p { margin:.45rem 0; }
+    .writing-hint ol { padding-left:1.3rem; }
+    .quiz { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .quiz-header { padding:.6rem 1.1rem; background:var(--code); font-size:.72rem; font-weight:700; letter-spacing:.1em; color:var(--muted); }
+    .quiz-q { padding:1rem 1.1rem; border-top:1px solid var(--border); }
+    .quiz-question { font:.95rem/1.6 Georgia,serif; margin-bottom:.7rem; }
+    .quiz-options { display:flex; gap:.45rem; flex-wrap:wrap; }
+    .quiz-btn { font:.83rem 'Helvetica Neue',Arial,sans-serif; padding:.35rem .8rem; border:1px solid var(--border); border-radius:4px; background:white; cursor:pointer; }
+    .quiz-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .quiz-btn.correct { color:var(--success); border-color:var(--success); background:#f0fdf4; }
+    .quiz-btn.wrong { color:#dc2626; border-color:#dc2626; background:#fef2f2; }
+    .quiz-explain { display:none; color:var(--muted); font-size:.83rem; margin-top:.6rem; padding-top:.6rem; border-top:1px dashed var(--border); }
+    .quiz-explain.show { display:block; }
+    hr { border:0; border-top:1px solid var(--border); margin:2.5rem 0; }
+    .teacher { padding:1rem 1.1rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; font-size:.88rem; }
+    @media(max-width:520px) { .vocab { grid-template-columns:1fr; } .review { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="breadcrumb">程序员英语实战 › 第 15 课（共 N 课）</div>
+  <div class="tag">第 15 课 · 词汇强化 + API 文档</div>
+  <h1>用英文描述 API 的输入、输出和错误</h1>
+  <p class="subtitle">读懂一个接口需要什么、成功返回什么，以及输入有问题时会怎样。</p>
+
+  <div class="goal">
+    <strong>本课目标</strong>
+    <ul>
+      <li>认识 12 个描述 API 输入、输出和校验的常用词。</li>
+      <li>复习 6 个与请求流程有关的旧词。</li>
+      <li>能用三句短句说明一个接口的输入、成功结果和一种错误。</li>
+    </ul>
+  </div>
+
+  <h2>本课先背：12 个 API 词</h2>
+  <p>先看英文和例句猜意思；点击喇叭听发音，点击卡片核对中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="vocab">
+    <div class="card"><span class="word">input</span><span class="example">The API takes a name as input.</span><span class="meaning">输入</span></div>
+    <div class="card"><span class="word">output</span><span class="example">The user ID is the output.</span><span class="meaning">输出</span></div>
+    <div class="card"><span class="word">parameter</span><span class="example">The ID is a parameter.</span><span class="meaning">参数</span></div>
+    <div class="card"><span class="word">path</span><span class="example">The path is /users.</span><span class="meaning">路径</span></div>
+    <div class="card"><span class="word">query</span><span class="example">The query filters results.</span><span class="meaning">查询；URL 中的查询条件</span></div>
+    <div class="card"><span class="word">body</span><span class="example">The request body has a name.</span><span class="meaning">请求体</span></div>
+    <div class="card"><span class="word">field</span><span class="example">The name field is required.</span><span class="meaning">字段</span></div>
+    <div class="card"><span class="word">payload</span><span class="example">The payload contains user data.</span><span class="meaning">载荷；传送的数据</span></div>
+    <div class="card"><span class="word">status code</span><span class="example">The status code is 201.</span><span class="meaning">状态码</span></div>
+    <div class="card"><span class="word">validation</span><span class="example">Validation checks the name.</span><span class="meaning">校验</span></div>
+    <div class="card"><span class="word">missing</span><span class="example">The name is missing.</span><span class="meaning">缺失的</span></div>
+    <div class="card"><span class="word">invalid</span><span class="example">The value is invalid.</span><span class="meaning">无效的；不符合要求的</span></div>
+  </div>
+
+  <h2>间隔复习：6 个请求词</h2>
+  <p>先回忆意思，不确定读音就点喇叭；再点卡片查看中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="review">
+    <div class="card"><span class="word">request</span><span class="example">The client sends a request.</span><span class="meaning">请求</span></div>
+    <div class="card"><span class="word">response</span><span class="example">The API returns a response.</span><span class="meaning">响应</span></div>
+    <div class="card"><span class="word">endpoint</span><span class="example">This endpoint creates users.</span><span class="meaning">接口端点</span></div>
+    <div class="card"><span class="word">client</span><span class="example">The client calls the API.</span><span class="meaning">客户端</span></div>
+    <div class="card"><span class="word">service</span><span class="example">The service checks the input.</span><span class="meaning">服务</span></div>
+    <div class="card"><span class="word">return</span><span class="example">We return a user ID.</span><span class="meaning">返回</span></div>
+  </div>
+
+  <h2>先看一个简单接口</h2>
+  <p>下面是虚构的 <strong>POST /users</strong> 接口。客户端提供 name，服务创建用户后返回 ID；如果 name 没提供，就返回错误。状态码和字段只是示例，真实接口要以它自己的文档为准。</p>
+  <div class="callout"><strong>示例：</strong>输入：请求体中的 <code>name</code> 字段。成功：<code>201</code> 和用户 <code>id</code>。错误：缺少 <code>name</code> 时返回 <code>400</code>。先区分输入、成功输出和错误，再学习对应英语句子。</div>
+  <p class="hint">延伸阅读：<a href="https://spec.openapis.org/oas/latest.html">OpenAPI 规范</a>把接口参数、请求体和响应分开描述；<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15">HTTP 语义规范</a>解释状态码类别及 201、400 的含义。第一次阅读只看相关小节即可。</p>
+
+  <h2>介绍接口的三句话</h2>
+  <div class="pattern">
+    <div class="row"><p class="en">The API takes <span class="blank">___</span> as input.</p><p class="zh">这个 API 以 ___ 为输入。</p></div>
+    <div class="row"><p class="en">On success, it returns <span class="blank">___</span>.</p><p class="zh">成功时，它返回 ___。</p></div>
+    <div class="row"><p class="en">If <span class="blank">___</span> is missing, it returns a 400 error.</p><p class="zh">如果 ___ 缺失，它返回 400 错误。</p></div>
+  </div>
+  <div class="callout"><strong>别把三件事混在一起：</strong><em>input</em> 是客户端提供的内容，<em>output</em> 是接口返回的内容，<em>status code</em> 说明本次请求的结果。这里的 400 是示例接口对缺失字段的约定，不代表所有接口都这样返回。</div>
+
+  <h2>轮到你了</h2>
+  <div class="step"><strong>步骤 1：</strong>点击词卡核对至少 8 个新词，再复习 6 个旧词；点喇叭跟读不熟悉的词。</div>
+  <div class="step"><strong>步骤 2：</strong>选一个熟悉的接口，找出它的输入、成功输出和一种错误；没有现成接口时可用上面的虚构示例。</div>
+  <div class="step"><strong>步骤 3：</strong>先写三句短句，再尝试使用至少 4 个本课新词。真实接口的字段和状态码请按实际文档填写。</div>
+  <div class="practice">
+    <textarea placeholder="The API takes ... as input.&#10;On success, it returns ...&#10;If ... is missing, it returns ..."></textarea>
+    <p class="hint">练习框不会保存内容；想保留自己的句子，请复制到笔记。不要把示例接口的返回值当作真实项目事实。</p>
+    <div class="writing-help">
+      <p><strong>卡住时按顺序打开提示。</strong>先用中文回答，再填英文短句，最后看完整示例。</p>
+      <details class="writing-hint">
+        <summary>提示 1：先用中文找三个信息</summary>
+        <ol>
+          <li>客户端必须提供什么？字段在哪里，例如请求体中的 name。</li>
+          <li>请求成功时返回什么？例如用户 ID。</li>
+          <li>哪一种输入错误需要说明？例如缺少 name。</li>
+        </ol>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 2：把信息填进英文句型</summary>
+        <p class="en">The API takes ___ as input.</p><p class="zh">填入输入内容，例如 a name in the request body。</p>
+        <p class="en">On success, it returns ___.</p><p class="zh">填入成功输出，例如 a user ID。</p>
+        <p class="en">If ___ is missing, it returns ___.</p><p class="zh">填入缺失字段和实际错误结果。没有确认状态码时，先写 an error，不猜数字。</p>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 3：查看完整示例</summary>
+        <p class="hint">以下三句只描述上方虚构的 POST /users 接口。</p>
+        <p class="en">The API takes a name in the request body as input.</p><p class="zh">这个 API 以请求体中的姓名为输入。</p>
+        <p class="en">On success, it returns a user ID with a 201 status code.</p><p class="zh">成功时，它返回用户 ID 和 201 状态码。</p>
+        <p class="en">If the name field is missing, the API returns a 400 error.</p><p class="zh">如果姓名字段缺失，API 会返回 400 错误。</p>
+        <p class="hint">写自己的接口时，请核对它的字段、状态码和实际错误约定。</p>
+      </details>
+    </div>
+  </div>
+
+  <h2>词汇与场景测验</h2>
+  <div class="quiz">
+    <div class="quiz-header">快速测验 · 三题</div>
+    <div class="quiz-q" id="q1"><p class="quiz-question">1. 在示例接口中，name 属于什么？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q1',this,true,'客户端把 name 放在请求体里，它是接口输入。')">请求输入</button><button class="quiz-btn" onclick="answer('q1',this,false,'成功响应中的用户 ID 才是输出。')">响应输出</button><button class="quiz-btn" onclick="answer('q1',this,false,'状态码是 201 或 400，不是 name。')">状态代码</button></div><div class="quiz-explain" id="q1-explain"></div></div>
+    <div class="quiz-q" id="q2"><p class="quiz-question">2. 示例接口成功创建用户时，201 表示什么？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q2',this,false,'字段缺失是示例中的错误情况。')">字段缺失</button><button class="quiz-btn" onclick="answer('q2',this,true,'201 Created 表示请求成功并创建了资源。')">创建成功</button><button class="quiz-btn" onclick="answer('q2',this,false,'服务异常通常属于另一类错误。')">服务异常</button></div><div class="quiz-explain" id="q2-explain"></div></div>
+    <div class="quiz-q" id="q3"><p class="quiz-question">3. 如果 name 没有提供，哪句英语正确描述了问题？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q3',this,false,'valid 表示有效，与缺失不符。')">The name is valid.</button><button class="quiz-btn" onclick="answer('q3',this,false,'returned 表示已返回，与缺失不符。')">The name is returned.</button><button class="quiz-btn" onclick="answer('q3',this,true,'missing 表示该字段没有提供。')">The name is missing.</button></div><div class="quiz-explain" id="q3-explain"></div></div>
+  </div>
+
+  <h2>本课总结</h2>
+  <div class="summary"><ul><li>先找 API 的 input，再看成功 output 和错误情况。</li><li>用 request body、field 和 status code 说清接口契约。</li><li>示例字段和状态码不能套用到真实项目；真实信息以接口文档为准。</li></ul></div>
+  <hr>
+  <div class="teacher"><strong>有疑问吗？</strong><p>下一课将学习用英文说明接口调试过程：如何复现问题、定位原因，以及汇报修复结果。</p></div>
+  <script>
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('on'));
+      const speechStatus = card.parentElement.previousElementSibling;
+      const wordElement = card.querySelector('.word');
+      const word = wordElement.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'speak-btn';
+      button.textContent = '🔊';
+      button.setAttribute('aria-label', `播放 ${word} 的英文读音`);
+      button.title = `播放 ${word} 的英文读音`;
+      button.disabled = !canSpeak;
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        speechStatus.textContent = '';
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.onerror = event => {
+          if (event.error !== 'canceled' && event.error !== 'interrupted') {
+            speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+          }
+        };
+        try {
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        } catch {
+          speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+        }
+      });
+      wordElement.appendChild(button);
+    });
+    if (!canSpeak) document.querySelectorAll('.speech-status').forEach(status => {
+      status.textContent = '当前浏览器不支持语音播放。';
+    });
+    function answer(id, button, isCorrect, explanation) {
+      const question = document.getElementById(id);
+      if (question.dataset.answered) return;
+      question.dataset.answered = '1';
+      question.querySelectorAll('.quiz-btn').forEach(option => { option.disabled = true; });
+      button.classList.add(isCorrect ? 'correct' : 'wrong');
+      const explanationElement = document.getElementById(id + '-explain');
+      explanationElement.textContent = (isCorrect ? '正确。' : '错误。') + ' ' + explanation;
+      explanationElement.classList.add('show');
+    }
+  </script>
+</body>
+</html>
