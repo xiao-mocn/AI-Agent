@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 16 课：说明接口问题的复现与修复</title>
+  <style>
+    :root { --text:#1a1a1a; --muted:#6b6b6b; --accent:#b45309; --bg:#fafaf8; --border:#e2e2dc; --code:#f4f4f0; --success:#16a34a; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font:18px/1.7 Georgia,'Times New Roman',serif; color:var(--text); background:var(--bg); max-width:680px; margin:0 auto; padding:4rem 2rem 6rem; }
+    .breadcrumb,.tag,h2,.goal,.vocab,.review,.step,.pattern,.callout,.warn,.practice,.writing-help,.quiz,.teacher { font-family:'Helvetica Neue',Arial,sans-serif; }
+    .breadcrumb { font-size:.78rem; color:var(--muted); margin-bottom:2.5rem; letter-spacing:.02em; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.1em; padding:3px 9px; border-radius:3px; background:#fef3c7; color:var(--accent); margin-bottom:.9rem; }
+    h1 { font-size:2.1rem; font-weight:normal; line-height:1.25; margin-bottom:.4rem; }
+    .subtitle { font-style:italic; color:var(--muted); font-size:1.05rem; margin-bottom:3rem; }
+    h2 { font-size:.82rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:2.8rem 0 1rem; }
+    p { margin-bottom:1rem; }
+    .goal,.practice { border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; background:white; margin:1.5rem 0; }
+    .goal ul,.summary ul { padding-left:1.25rem; }
+    .goal li,.summary li { margin:.35rem 0; }
+    .vocab { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .review { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+    .card { border:1px solid var(--border); border-radius:7px; padding:.85rem; background:white; cursor:pointer; transition:background .12s,border-color .12s; }
+    .card:hover { border-color:var(--accent); }
+    .card.on { border-color:var(--accent); background:#fffbeb; }
+    .word { display:flex; align-items:center; justify-content:space-between; gap:.4rem; color:var(--accent); font-weight:700; }
+    .speak-btn { flex:none; border:1px solid var(--border); border-radius:5px; padding:.1rem .4rem; background:white; cursor:pointer; font-size:.85rem; }
+    .speak-btn:hover:not(:disabled),.speak-btn:focus-visible { border-color:var(--accent); outline-color:var(--accent); }
+    .speak-btn:disabled { cursor:not-allowed; opacity:.5; }
+    .speech-status:empty { display:none; }
+    .example { display:block; color:var(--muted); font-size:.75rem; margin-top:.3rem; }
+    .meaning { display:none; font-size:.83rem; margin-top:.45rem; }
+    .card.on .meaning { display:block; }
+    .review .card { padding:.75rem .85rem; }
+    .pattern { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .row { padding:1rem 1.2rem; border-bottom:1px solid var(--border); }
+    .row:last-child { border-bottom:0; }
+    .en { font:1.08rem Georgia,serif; margin:.4rem 0; }
+    .zh,.hint { font-size:.84rem; color:var(--muted); }
+    .blank { color:var(--accent); border-bottom:2px dotted var(--accent); }
+    .callout,.warn,.step { border-left:3px solid var(--accent); padding:.75rem 1.1rem; background:#fffbeb; margin:1.2rem 0; font-size:.9rem; line-height:1.6; }
+    .warn { border-left-color:#d97706; }
+    textarea { width:100%; min-height:130px; padding:.6rem; font:1rem Georgia,serif; border:1px solid var(--border); border-radius:6px; resize:vertical; }
+    .writing-help { margin-top:1.25rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.9rem; line-height:1.6; }
+    .writing-help > p { margin-bottom:.7rem; }
+    .writing-hint { border:1px solid var(--border); border-radius:6px; padding:.65rem .85rem; margin-top:.5rem; background:var(--bg); }
+    .writing-hint summary { cursor:pointer; font-weight:700; color:var(--accent); }
+    .writing-hint[open] summary { margin-bottom:.65rem; }
+    .writing-hint p { margin:.45rem 0; }
+    .writing-hint ol { padding-left:1.3rem; }
+    .quiz { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:1.5rem 0; }
+    .quiz-header { padding:.6rem 1.1rem; background:var(--code); font-size:.72rem; font-weight:700; letter-spacing:.1em; color:var(--muted); }
+    .quiz-q { padding:1rem 1.1rem; border-top:1px solid var(--border); }
+    .quiz-question { font:.95rem/1.6 Georgia,serif; margin-bottom:.7rem; }
+    .quiz-options { display:flex; gap:.45rem; flex-wrap:wrap; }
+    .quiz-btn { font:.83rem 'Helvetica Neue',Arial,sans-serif; padding:.35rem .8rem; border:1px solid var(--border); border-radius:4px; background:white; cursor:pointer; }
+    .quiz-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+    .quiz-btn.correct { color:var(--success); border-color:var(--success); background:#f0fdf4; }
+    .quiz-btn.wrong { color:#dc2626; border-color:#dc2626; background:#fef2f2; }
+    .quiz-explain { display:none; color:var(--muted); font-size:.83rem; margin-top:.6rem; padding-top:.6rem; border-top:1px dashed var(--border); }
+    .quiz-explain.show { display:block; }
+    hr { border:0; border-top:1px solid var(--border); margin:2.5rem 0; }
+    .teacher { padding:1rem 1.1rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; font-size:.88rem; }
+    @media(max-width:520px) { .vocab { grid-template-columns:1fr; } .review { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="breadcrumb">程序员英语实战 › 第 16 课（共 N 课）</div>
+  <div class="tag">第 16 课 · 词汇强化 + 问题定位</div>
+  <h1>用英文说明接口问题的复现与修复</h1>
+  <p class="subtitle">用短句交代问题怎样出现、检查发现了什么，以及修复后怎样验证。</p>
+
+  <div class="goal">
+    <strong>本课目标</strong>
+    <ul>
+      <li>认识 12 个接口调试和验证时常用的词。</li>
+      <li>复习 6 个描述 API 输入、响应和错误的词。</li>
+      <li>能用三句话汇报一次问题的复现、原因与修复验证。</li>
+    </ul>
+  </div>
+
+  <h2>本课先背：12 个调试词</h2>
+  <p>先看英文和例句猜意思；点击喇叭听发音，点击卡片核对中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="vocab">
+    <div class="card"><span class="word">debug</span><span class="example">We need to debug the API.</span><span class="meaning">调试、排查</span></div>
+    <div class="card"><span class="word">symptom</span><span class="example">The symptom is a 500 error.</span><span class="meaning">表现出来的现象</span></div>
+    <div class="card"><span class="word">inspect</span><span class="example">Inspect the response.</span><span class="meaning">检查、查看</span></div>
+    <div class="card"><span class="word">trace</span><span class="example">Trace the request.</span><span class="meaning">追踪</span></div>
+    <div class="card"><span class="word">trigger</span><span class="example">An empty name triggers the issue.</span><span class="meaning">触发</span></div>
+    <div class="card"><span class="word">cause</span><span class="example">We found the cause.</span><span class="meaning">原因</span></div>
+    <div class="card"><span class="word">isolate</span><span class="example">Isolate the failing step.</span><span class="meaning">隔离；缩小问题范围</span></div>
+    <div class="card"><span class="word">timeout</span><span class="example">The request ended in a timeout.</span><span class="meaning">超时</span></div>
+    <div class="card"><span class="word">network</span><span class="example">Check the network request.</span><span class="meaning">网络</span></div>
+    <div class="card"><span class="word">fix</span><span class="example">The fix adds a check.</span><span class="meaning">修复；修复方案</span></div>
+    <div class="card"><span class="word">verify</span><span class="example">Verify the new response.</span><span class="meaning">验证</span></div>
+    <div class="card"><span class="word">regression</span><span class="example">A test can catch a regression.</span><span class="meaning">回归问题；改动引入的旧问题</span></div>
+  </div>
+
+  <h2>间隔复习：6 个接口词</h2>
+  <p>先回忆含义，不确定读音就点喇叭；再点卡片查看中文。</p>
+  <p class="hint speech-status" role="status" aria-live="polite"></p>
+  <div class="review">
+    <div class="card"><span class="word">input</span><span class="example">The API checks the input.</span><span class="meaning">输入</span></div>
+    <div class="card"><span class="word">field</span><span class="example">The name field is required.</span><span class="meaning">字段</span></div>
+    <div class="card"><span class="word">validation</span><span class="example">Validation checks the name.</span><span class="meaning">校验</span></div>
+    <div class="card"><span class="word">status code</span><span class="example">Check the status code.</span><span class="meaning">状态码</span></div>
+    <div class="card"><span class="word">missing</span><span class="example">The name is missing.</span><span class="meaning">缺失的</span></div>
+    <div class="card"><span class="word">response</span><span class="example">The API returns a response.</span><span class="meaning">响应</span></div>
+  </div>
+
+  <h2>先看一个虚构故障</h2>
+  <p>沿用上一课的虚构 <strong>POST /users</strong> 接口：按这个示例接口的约定，缺少 name 应返回 400，但现在却返回 500。工程师通过重复发送缺少 name 的请求复现了现象；检查处理代码后，才确认是输入校验遗漏。这里的接口、故障和结果都只是练习材料。</p>
+  <div class="callout"><strong>排查顺序：</strong>① 复现：无 name → 500；② 检查：请求、响应和处理代码；③ 确认原因：缺少校验；④ 修复后验证：无 name → 400，正常 name → 201。看到 500 只能确定现象，不能单凭状态码断定原因。</div>
+  <p class="hint">延伸阅读：<a href="https://developer.chrome.com/docs/devtools/network">Chrome DevTools 官方的 Network 面板教程</a>介绍如何查看请求、状态码和响应内容。先学会在材料里找到这些信息，再尝试用英文汇报。</p>
+
+  <h2>汇报排查过程的三句话</h2>
+  <div class="pattern">
+    <div class="row"><p class="en">We reproduced the issue by <span class="blank">___</span>.</p><p class="zh">我们通过 ___ 复现了问题。</p></div>
+    <div class="row"><p class="en">We inspected <span class="blank">___</span> and found <span class="blank">___</span>.</p><p class="zh">我们检查了 ___，发现了 ___。</p></div>
+    <div class="row"><p class="en">We fixed <span class="blank">___</span> and verified <span class="blank">___</span>.</p><p class="zh">我们修复了 ___，并验证了 ___。</p></div>
+  </div>
+  <div class="callout"><strong>区分现象和原因：</strong>“The API returns 500” 是看到的 <em>symptom</em>；“The validation check is missing” 是检查代码后确认的 <em>cause</em>。小复习：主语是 <em>it</em> 时写 <em>it returns</em>；数字 400 读作 “four hundred”，所以写 <em>a 400 error</em>。</div>
+
+  <h2>轮到你了</h2>
+  <div class="step"><strong>步骤 1：</strong>点击词卡核对至少 8 个新词，再复习 6 个旧词；点喇叭跟读不熟悉的词。</div>
+  <div class="step"><strong>步骤 2：</strong>选一个自己经历过的接口问题，写下复现步骤、已确认的原因和修复后的验证；也可以先用上面的虚构故障练习。</div>
+  <div class="step"><strong>步骤 3：</strong>先写三句短句，再尝试使用至少 4 个本课新词。尚未查明的原因要写成待验证判断，不要当作事实。</div>
+  <div class="practice">
+    <textarea placeholder="We reproduced the issue by ...&#10;We inspected ... and found ...&#10;We fixed ... and verified ..."></textarea>
+    <p class="hint">练习框不会保存内容；想保留自己的句子，请复制到笔记。真实问题里的状态码、原因和验证结果必须按实际证据填写。</p>
+    <div class="writing-help">
+      <p><strong>卡住时按顺序打开提示。</strong>先用中文列事实，再填英文句型，最后看完整示例。</p>
+      <details class="writing-hint">
+        <summary>提示 1：先用中文回答三个问题</summary>
+        <ol>
+          <li>做了什么操作后，问题会再次出现？</li>
+          <li>检查了什么证据，才确认原因？如果还没确认，就先说“正在调查”。</li>
+          <li>改了什么？修复后重复了哪些检查？</li>
+        </ol>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 2：把事实填进英文短句</summary>
+        <p class="en">We reproduced the issue by ___.</p><p class="zh">填入可重复的操作，例如 sending a request without a name。</p>
+        <p class="en">We inspected ___ and found ___.</p><p class="zh">填入检查对象和已经确认的发现；尚未确认时可写 “We are still investigating the cause.”</p>
+        <p class="en">We fixed ___ and verified ___.</p><p class="zh">填入实际改动和验证结果。除了错误路径，也检查正常路径，避免回归。</p>
+      </details>
+      <details class="writing-hint">
+        <summary>提示 3：查看完整示例</summary>
+        <p class="hint">以下只描述上方虚构的接口故障。</p>
+        <p class="en">We reproduced the issue by sending a request without a name.</p><p class="zh">我们发送不含姓名的请求，复现了问题。</p>
+        <p class="en">We inspected the code and found a missing validation check.</p><p class="zh">我们检查代码，发现缺少输入校验。</p>
+        <p class="en">We added the check and verified that the API returns 400 for missing names and 201 for valid names.</p><p class="zh">我们加上校验，并确认缺少姓名时返回 400、有效姓名时返回 201。</p>
+        <p class="hint">写自己的问题时，只保留表达结构；不要照搬示例的原因或结果。</p>
+      </details>
+    </div>
+  </div>
+
+  <h2>词汇与场景测验</h2>
+  <div class="quiz">
+    <div class="quiz-header">快速测验 · 三题</div>
+    <div class="quiz-q" id="q1"><p class="quiz-question">1. “reproduce the issue” 在排查时指什么？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q1',this,true,'按相同步骤再次触发问题，其他人才能检查同一现象。')">重复触发问题</button><button class="quiz-btn" onclick="answer('q1',this,false,'复现先于修复，不能直接当作已解决。')">直接部署修复</button><button class="quiz-btn" onclick="answer('q1',this,false,'猜测原因不是复现；先确认现象可重复。')">猜测错误原因</button></div><div class="quiz-explain" id="q1-explain"></div></div>
+    <div class="quiz-q" id="q2"><p class="quiz-question">2. 只看到 500 状态码，能立刻认定是缺少校验吗？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q2',this,false,'500 说明服务器出错，不能单独证明具体原因。')">可以直接确定</button><button class="quiz-btn" onclick="answer('q2',this,true,'还要检查请求、响应或代码，才能确认原因。')">仍需检查证据</button><button class="quiz-btn" onclick="answer('q2',this,false,'忽略请求会丢失复现条件。')">应先忽略请求</button></div><div class="quiz-explain" id="q2-explain"></div></div>
+    <div class="quiz-q" id="q3"><p class="quiz-question">3. 修复缺失 name 的错误后，为什么还要测试正常 name？</p><div class="quiz-options"><button class="quiz-btn" onclick="answer('q3',this,false,'正常路径仍需验证，不能只检查错误路径。')">只看错误路径</button><button class="quiz-btn" onclick="answer('q3',this,false,'不能因为一个测试通过就断言所有逻辑正确。')">跳过正常请求</button><button class="quiz-btn" onclick="answer('q3',this,true,'确认新增校验没有破坏原本正常的创建流程。')">防止回归问题</button></div><div class="quiz-explain" id="q3-explain"></div></div>
+  </div>
+
+  <h2>本课总结</h2>
+  <div class="summary"><ul><li>先用可重复步骤描述 symptom，再根据检查结果说明 cause。</li><li>报告 fix 时说明改动，也要说清 verify 了哪些结果。</li><li>真实问题没有确认原因前，应继续调查，不把猜测写成结论。</li></ul></div>
+  <hr>
+  <div class="teacher"><strong>有疑问吗？</strong><p>下一课将学习用英文写简短的接口问题报告，把复现步骤、实际结果、预期结果和下一步行动整理给团队。</p></div>
+  <script>
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('on'));
+      const speechStatus = card.parentElement.previousElementSibling;
+      const wordElement = card.querySelector('.word');
+      const word = wordElement.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'speak-btn';
+      button.textContent = '🔊';
+      button.setAttribute('aria-label', `播放 ${word} 的英文读音`);
+      button.title = `播放 ${word} 的英文读音`;
+      button.disabled = !canSpeak;
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        speechStatus.textContent = '';
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.onerror = event => {
+          if (event.error !== 'canceled' && event.error !== 'interrupted') {
+            speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+          }
+        };
+        try {
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        } catch {
+          speechStatus.textContent = '语音播放失败，请检查浏览器是否有可用的英语语音和音频输出。';
+        }
+      });
+      wordElement.appendChild(button);
+    });
+    if (!canSpeak) document.querySelectorAll('.speech-status').forEach(status => {
+      status.textContent = '当前浏览器不支持语音播放。';
+    });
+    function answer(id, button, isCorrect, explanation) {
+      const question = document.getElementById(id);
+      if (question.dataset.answered) return;
+      question.dataset.answered = '1';
+      question.querySelectorAll('.quiz-btn').forEach(option => { option.disabled = true; });
+      button.classList.add(isCorrect ? 'correct' : 'wrong');
+      const explanationElement = document.getElementById(id + '-explain');
+      explanationElement.textContent = (isCorrect ? '正确。' : '错误。') + ' ' + explanation;
+      explanationElement.classList.add('show');
+    }
+  </script>
+</body>
+</html>
