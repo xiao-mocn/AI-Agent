@@ -67,3 +67,7 @@
 ## 2026-11-13｜下一周备课
 
 根据用户新提供的第28—38页教材照片，已安排下一周主专题“填数游戏”，以“火柴棒游戏”作课末预热。使用 `slides/0008-number-filling-classroom.pptx` 及配套教师讲解。此记录表示完成备课，学生实际完成与掌握程度须授课后补录。
+
+## 2026-12-11｜第 8 节作业反馈及第 9 节备课
+
+上节填数游戏已有作业反馈。用户反馈基础题大多会，提高题普遍需要支持，实际授课日期待补。第 9 节已备课，先讲评提高卷六题并归纳方法，再进入火柴棒游戏。见 [作业复盘](learning-records/0004-number-filling-homework-review.md)、[课堂稿](slides/0009-number-filling-review-and-matchsticks-classroom.pptx) 与 [教师稿](slides/0009-number-filling-review-and-matchsticks-teacher.md)。实际讲完的内容与掌握情况待记录。
