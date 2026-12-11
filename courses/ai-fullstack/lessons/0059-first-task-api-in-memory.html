@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 59 课｜亲手做出最小任务 API</title>
+  <style>
+    :root{--ink:#173432;--muted:#59706a;--paper:#f5f1e8;--card:#fffdf8;--line:#c9d2c7;--accent:#bb5639;--soft:#e9eee7;--dark:#143d3a}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(circle at 90% 0%,#dfe9da 0,transparent 28rem),linear-gradient(90deg,transparent 39px,#b4c4b824 40px,transparent 41px),var(--paper);background-size:auto,40px 40px,auto;font:17px/1.72 "Microsoft YaHei",sans-serif}
+    a{color:#1a685b;text-underline-offset:3px}a:hover{color:var(--accent)}code,pre{font-family:Consolas,"Microsoft YaHei",monospace}code{padding:.12em .3em;background:#e8eee6;border-radius:3px;font-size:.91em}pre{margin:0;overflow:auto;padding:20px;background:#123c39;color:#ecf4e8;font-size:14px;line-height:1.65}pre code{padding:0;background:none;color:inherit}
+    .shell{max-width:1180px;margin:auto;padding:30px 28px 90px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line);font:700 12px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:.13em}.top a{text-decoration:none;color:var(--muted)}.brand{color:var(--accent)}
+    .hero{display:grid;grid-template-columns:1fr 190px;gap:30px;align-items:end;padding:63px 0 52px;border-bottom:2px solid var(--ink)}.eyebrow{color:var(--accent);font:700 13px/1.4 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}.hero h1{max-width:780px;margin:15px 0 16px;font:700 clamp(37px,5vw,68px)/1.15 Georgia,"Microsoft YaHei",serif;letter-spacing:-.045em}.lead{max-width:770px;margin:0;color:#385550;font-size:19px}.stamp{border:2px solid var(--ink);padding:18px;transform:rotate(3deg);text-align:center;font:700 14px/1.65 Consolas,"Microsoft YaHei",monospace}.stamp strong{display:block;font-size:44px;line-height:1;color:var(--accent)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px}.content{min-width:0}.side{padding-top:36px}.side-inner{position:sticky;top:22px;border-left:3px solid var(--accent);padding:3px 0 3px 18px}.side h2{font:700 13px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:.07em}.side a{display:block;margin:9px 0;color:var(--muted);font-size:14px;text-decoration:none}.side p{font-size:13px;color:var(--muted)}
+    section{scroll-margin-top:28px}.section-head{display:flex;align-items:baseline;gap:17px;margin:58px 0 17px}.section-head b{color:var(--accent);font:700 15px Consolas,monospace}.section-head h2{margin:0;font:700 clamp(25px,3vw,33px)/1.3 Georgia,"Microsoft YaHei",serif}.card{border:1px solid var(--line);background:var(--card);padding:24px 28px}.card p:first-child,.card h3:first-child{margin-top:0}.card p:last-child{margin-bottom:0}.goal{border-left:5px solid var(--accent);margin-top:30px}.goal ul{margin:0;padding-left:22px}.goal li{margin:8px 0}.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.meta span{border:1px solid var(--line);padding:5px 10px;color:var(--muted);font-size:13px}
+    .scenario{border-top:5px solid var(--dark)}.scenario h3,.step h3{margin:0 0 12px;font-size:18px}.step{display:grid;grid-template-columns:43px 1fr;gap:16px;margin:14px 0;padding:21px 24px;border:1px solid var(--line);background:var(--card)}.num{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:var(--dark);color:#fff;font:700 14px Consolas,monospace}.step p{margin:4px 0 10px}label{display:block;margin:17px 0 8px;font-size:14px;font-weight:700}textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid #aebfb2;border-radius:2px;padding:14px;color:var(--ink);background:#fff;font:15px/1.65 Consolas,"Microsoft YaHei",monospace}textarea:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.note{border-left:4px solid var(--accent);padding:15px 18px;background:#f5e9df;color:#674336}.note strong{color:#873e2b}.reference{margin-top:20px;border:1px solid var(--line);background:var(--soft)}summary{cursor:pointer;padding:14px 18px;font-weight:700}.reference>div{padding:0 18px 18px}.reference p{margin:9px 0}.compare{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}.compare th,.compare td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.compare th{color:#24675c}.quiz-item{padding:20px 0;border-bottom:1px solid var(--line)}.quiz-item:last-child{border-bottom:0}.quiz-item h3{margin:0 0 9px;font-size:17px}.quiz-item textarea{min-height:85px}.checklist{list-style:none;padding:0;margin:0}.checklist li{margin:12px 0;padding-left:29px;position:relative}.checklist li:before{content:"□";position:absolute;left:0;color:var(--accent)}.source-list{padding-left:20px}.source-list li{margin:10px 0}.next{margin-top:50px;padding-top:20px;border-top:2px solid var(--ink);color:var(--muted);font-size:15px}
+    .jump,.copy{display:inline-block;border:0;background:var(--accent);color:#fff;padding:10px 16px;font:700 14px "Microsoft YaHei",sans-serif;text-decoration:none;cursor:pointer}.jump{margin-top:22px}.jump:hover,.copy:hover{color:#fff;background:#963c27}.answer-panel{margin-top:30px;border:2px solid var(--accent);background:#fffaf0;padding:24px 28px}.answer-panel h2{margin:0 0 8px;font:700 27px Georgia,"Microsoft YaHei",serif}.answer-panel p{margin:6px 0 14px}.answer-panel textarea{min-height:160px}.answer-panel .fine{font-size:13px;color:var(--muted)}.answer-panel .status{font-size:14px;color:#24675c}.mini{font-size:14px;color:var(--muted)}
+    @media(max-width:800px){.shell{padding:18px 18px 65px}.hero{grid-template-columns:1fr;padding:42px 0 34px}.stamp{display:none}.layout{grid-template-columns:1fr;gap:0}.side{order:-1;padding-top:18px}.side-inner{position:static;display:flex;flex-wrap:wrap;gap:6px 14px;border-left:0;padding:0}.side h2,.side p{display:none}.side a{margin:0}.section-head{margin-top:42px}.card,.answer-panel{padding:20px}.step{grid-template-columns:1fr;padding:18px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{body{background:#fff}.shell{max-width:none;padding:0}.side,.top,.stamp,.jump,.copy{display:none}.hero{padding:20px 0}.layout{display:block}.card,.step{break-inside:avoid}.reference{break-inside:avoid}textarea{min-height:100px}.section-head{margin-top:30px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top" aria-label="课程导航"><span class="brand">AI FULLSTACK / JAVA TRACK</span><span><a href="../ROADMAP.md">课程路线</a>　·　<a href="0058-rebuild-task-request-path.html">第 58 课</a></span></nav>
+    <header class="hero"><div><div class="eyebrow">RESTART / BUILD 01</div><h1>第 59 课<br>亲手做出最小任务 API</h1><p class="lead">把“创建任务”从一张链路图变成真实可请求的 Java 接口。先在现有 Spring Boot 项目中做成功路径，用内存保存任务，亲自证明 POST 后 GET 能读到它。</p><div class="meta"><span>预计 60～90 分钟</span><span>第一周 · 会话 2</span><span>Java / Spring Boot</span></div><a class="jump" href="#answer-entry">开始作答：直接在页面填写</a></div><div class="stamp"><strong>02</strong>动手实践<br>证据优先</div></header>
+    <div class="layout"><main class="content">
+      <div class="goal card"><h2>本课胜利点</h2><ul><li>不照抄完整答案，在现有 <code>java-backend</code> 中规划并实现 <code>GET /api/tasks</code> 与 <code>POST /api/tasks</code>。</li><li>POST 返回 201 和新任务；随后 GET 返回含该任务的列表。</li><li>用一个自动化测试、一次真实 HTTP 请求和 Git diff 证明改动有效。</li></ul><p>本课的内存数据在应用重启后会消失。空标题返回 400 的校验与失败测试留到下一课；不要把目前的成功路径当成完整可发布接口。</p></div>
+
+      <section id="answer-entry" class="answer-panel" aria-labelledby="answer-title"><h2 id="answer-title">你的作答入口</h2><p>在下面直接写。先填“开工前判断”，完成代码后再填“实现与验证”。本页会尝试把输入暂存到当前浏览器；提交给我时点击“复制全部答案”，然后粘贴到聊天。如果按钮不可用，用 <code>Ctrl+A</code>、<code>Ctrl+C</code> 手动复制各输入框内容。</p><label for="plan-answer">① 开工前判断：文件、职责、请求和响应</label><textarea id="plan-answer" data-answer placeholder="我准备创建哪些文件？GET 和 POST 分别经过什么？我会先验证什么？"></textarea><label for="evidence-answer">② 实现与验证：改了什么、测试和 HTTP 结果</label><textarea id="evidence-answer" data-answer placeholder="文件路径：……&#10;测试命令和结果：……&#10;真实 GET / POST 的状态与响应：……&#10;我用过的提示：……"></textarea><button id="copy-answers" class="copy" type="button">复制全部答案</button><p id="copy-status" class="status" role="status" aria-live="polite"></p><p id="save-status" class="fine">建议在操作前先把答案复制到聊天；浏览器可能限制本地页面的暂存功能。</p></section>
+
+      <section id="task"><div class="section-head"><b>00</b><h2>任务与边界</h2></div><div class="card scenario"><h3>复用现有项目，不改旧业务</h3><p>打开仓库的 <code>java-backend/</code>。现有项目已包含 Spring Web MVC 和 JUnit；本课只在新 <code>task</code> 包增加任务功能，不修改 <code>version</code>、<code>health</code> 或 H2 数据。开始前检查 <code>git status --short</code>；若工作区干净，可用 <code>git switch -c codex/task-workbench</code> 创建练习分支。</p><p class="note"><strong>先检查环境：</strong>当前项目 <code>pom.xml</code> 要求 Java 25，而我核对时命令行只有 Java 23；<code>mvnw.cmd</code> 启动脚本也在 PowerShell 中失败。先运行 <code>java -version</code> 和 <code>mvn -version</code>。如果 Maven 使用的 JDK 低于 25，请把输出发给我一起处理环境；先不要把版本错误当作任务接口的失败，也不要直接修改旧项目配置。</p><pre><code>GET /api/tasks
+初始结果：200 OK，[]
+
+POST /api/tasks
+Content-Type: application/json
+{"title":"整理周报"}
+结果：201 Created，{"id":1,"title":"整理周报","status":"TODO"}
+
+再次 GET /api/tasks
+结果：200 OK，列表中包含刚创建的任务</code></pre><p>示例 ID 只用于说明响应形状，实际数字由你的实现决定。当前只保存于 Java 进程内存；重启后变回空列表是本课预期边界。</p></div></section>
+
+      <section id="prepare"><div class="section-head"><b>01</b><h2>先定文件职责，再动手</h2></div><p>先完成页面上方的“开工前判断”。然后在 <code>java-backend/src/main/java/com/example/ai/java_backend/task/</code> 下规划这些文件；名称可以微调，但职责必须清楚。</p><table class="compare"><thead><tr><th>文件</th><th>这节课的职责</th><th>暂时不做</th></tr></thead><tbody><tr><td><code>Task.java</code></td><td>描述任务的 ID、标题和初始状态</td><td>数据库映射注解</td></tr><tr><td><code>CreateTaskRequest.java</code></td><td>承接 POST JSON 中的标题</td><td>复杂校验规则</td></tr><tr><td><code>TaskService.java</code></td><td>分配 ID、暂存任务、返回列表</td><td>跨进程持久化</td></tr><tr><td><code>TaskController.java</code></td><td>映射 URL 和 HTTP 方法，读取请求体并返回状态码与 JSON</td><td>直接操作数据库</td></tr></tbody></table><p class="mini">与公司项目的差异：这里暂时用内存替代 Mapper 和 PostgreSQL，目的是先把 HTTP 与业务路径跑通；后续会单独补上 SQL 与 MyBatis。</p></section>
+
+      <section id="steps"><div class="section-head"><b>02</b><h2>三个动手步骤</h2></div>
+        <div class="step"><div class="num">1</div><div><h3>先做一个可返回的 GET</h3><p>在 <code>TaskController</code> 使用 <code>@RestController</code> 声明 HTTP 入口；<code>@GetMapping</code> 让 GET 请求进入列表方法。<code>@RestController</code> 会把返回对象写入响应体，Spring 使用消息转换器生成 JSON。先让空列表得到 200 和 <code>[]</code>，再继续下一步。</p><details class="reference"><summary>需要时展开：第一层提示</summary><div><p>先查看已有 <code>HealthController.java</code> 的包名和注解写法。任务接口的类级路径可以放在 <code>@RequestMapping("/api/tasks")</code>，列表方法只写 <code>@GetMapping</code>。</p></div></details></div></div>
+        <div class="step"><div class="num">2</div><div><h3>再做 POST，写入内存</h3><p><code>@RequestBody</code> 把请求 JSON 转为 <code>CreateTaskRequest</code>。Controller 把标题交给 <code>TaskService</code>，由 Service 创建任务并保存到内存集合；Controller 用 <code>@ResponseStatus(HttpStatus.CREATED)</code> 或 <code>ResponseEntity</code> 返回 201。不要把自增 ID 和集合直接写在 Controller 中，否则业务状态难以独立测试。</p><details class="reference"><summary>需要时展开：第二层提示</summary><div><p>可以用 Java <code>record</code> 定义请求与响应数据；它类似只读数据结构。内存集合由单个 <code>TaskService</code> 实例持有，创建与列表操作要考虑并发访问；本课可用 <code>synchronized</code> 方法保持实现简单。重启后数据消失是内存方案的已知边界。</p></div></details></div></div>
+        <div class="step"><div class="num">3</div><div><h3>证明 POST 后 GET 能读到</h3><p>在 <code>java-backend/src/test/java/com/example/ai/java_backend/task/</code> 加一个 <code>TaskServiceTest</code>：先创建任务，再列出任务，断言 ID、标题和 <code>TODO</code> 状态。环境预检通过后运行 Maven 测试，再启动应用并发送真实 HTTP 请求，核对 201、JSON 和随后的列表。最后检查 Git diff，只留下本课的 <code>task</code> 包改动。</p><details class="reference"><summary>需要时展开：验证顺序</summary><div><p>当前 PowerShell 中项目的 <code>mvnw.cmd</code> 在 Maven 启动前失败，因此本课使用已安装的 <code>mvn</code>。若 Maven 使用的 JDK 版本不够，先处理环境；服务启动后在另一个 PowerShell 窗口发请求。不要把端口占用或旧项目失败直接算作任务接口错误。</p></div></details></div></div>
+      </section>
+
+      <section id="verify"><div class="section-head"><b>03</b><h2>用 PowerShell 5.1 验证</h2></div><div class="card"><p>下面命令在 <code>java-backend</code> 目录执行。先确认 <code>mvn -version</code> 使用不低于 Java 25 的兼容 JDK，再运行测试。这里把 Maven 缓存放在可写的临时目录，避免当前环境默认的 <code>C:\.m2</code> 权限错误。测试通过后启动服务，在另一个 PowerShell 窗口发请求；POST 请求体显式转为 UTF-8 字节，以免中文乱码。</p><p class="note">我在当前环境中首次下载 Spring Boot 父 POM 时遇到 <code>certificate_unknown / PKIX</code>，所以尚未验证这组测试能跑通。若你看到同类错误，先把完整日志发给我排查 Maven 的网络与证书配置；不要关闭 TLS 证书校验，也不要把它算作任务代码失败。</p><pre><code>$mavenRepo = Join-Path $env:TEMP 'ai-fullstack-maven-repo'
+mvn "-Dmaven.repo.local=$mavenRepo" test</code></pre><pre><code>$mavenRepo = Join-Path $env:TEMP 'ai-fullstack-maven-repo'
+mvn "-Dmaven.repo.local=$mavenRepo" spring-boot:run</code></pre><pre><code>$uri = 'http://localhost:8080/api/tasks'
+$before = Invoke-WebRequest -UseBasicParsing -Method Get -Uri $uri
+$before.StatusCode
+$before.Content
+
+$body = @{ title = '整理周报' } | ConvertTo-Json -Compress
+$bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+$created = Invoke-WebRequest -UseBasicParsing -Method Post -Uri $uri -ContentType 'application/json; charset=utf-8' -Body $bytes
+$created.StatusCode
+$created.Content
+
+$after = Invoke-WebRequest -UseBasicParsing -Method Get -Uri $uri
+$after.StatusCode
+$after.Content</code></pre><p>预期：首次 GET 返回 <code>[]</code>；POST 返回 201 和任务 JSON；末次 GET 包含刚创建的任务。若任何一步不符，记录实际状态、响应和服务端日志，先定位再修改。再运行 <code>git diff -- java-backend</code> 检查改动范围。</p></div></section>
+
+      <section id="quiz"><div class="section-head"><b>04</b><h2>三道思考题</h2></div><div class="quiz card"><p>把答案写在这里；页面上方“复制全部答案”会一并收集。不要只回答“因为框架这样要求”，要讲出数据和职责的理由。</p><div class="quiz-item"><h3>Q1 · 为什么用 Service 保存内存任务，而不把集合放在 Controller 中？</h3><textarea id="q1-answer" data-answer aria-label="Q1 回答" placeholder="我的理由……"></textarea></div><div class="quiz-item"><h3>Q2 · POST 成功为什么返回 201？如果只返回 200，客户端会失去什么信息？</h3><textarea id="q2-answer" data-answer aria-label="Q2 回答" placeholder="我的理由……"></textarea></div><div class="quiz-item"><h3>Q3 · 页面刷新后还能看到任务，为什么仍不能证明数据已经持久化？</h3><textarea id="q3-answer" data-answer aria-label="Q3 回答" placeholder="我的理由……"></textarea></div></div></section>
+
+      <section id="finish"><div class="section-head"><b>05</b><h2>本课总结与交付</h2></div><div class="card"><ul class="checklist"><li>Controller 负责 HTTP 映射与 JSON 边界；Service 负责创建和保存任务的行为。</li><li>本课用内存集合完成最小往返：GET 空列表 → POST 创建 → GET 读到新任务。</li><li>测试验证 Service 行为，真实 HTTP 请求验证运行中的服务；两种证据各有范围。</li><li>把作答区中的计划、文件路径、测试和 HTTP 结果、三道思考题及用过的提示发给我。</li></ul><p>如果没有达到预期，保留错误日志和未通过的测试，我会先帮你定位。隔 24～72 小时可不看本课，再写一个「按状态筛选」的改动计划；暂不直接实现它。</p></div></section>
+
+      <section id="sources"><div class="section-head"><b>06</b><h2>一手资料</h2></div><div class="card"><ul class="source-list"><li><a href="https://spring.io/guides/gs/rest-service/">Spring：构建 REST 服务</a>——对照 Controller 和 JSON 响应。</li><li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html">Spring Framework：@RequestBody</a>——确认请求 JSON 如何进入 Java 对象。</li><li><a href="https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html">Spring Boot：测试应用</a>——以后编写 MVC 测试时参考。</li><li><a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">Spring Boot 4.1：系统要求</a>——区分框架最低要求和本项目 <code>pom.xml</code> 指定的 Java 25。</li></ul><p>这些文档用于核对具体疑问；先尝试独立实现，再按需要查阅。</p></div></section>
+      <p class="next">下一课（第 60 课）：为创建任务补上空标题校验和 400 错误响应，并写针对成功、失败路径的 HTTP 契约测试。是否直接进入下一课，以本课的代码、测试、请求结果和思考题为依据。</p>
+    </main><aside class="side" aria-label="本页目录"><div class="side-inner"><h2>本页路线</h2><a href="#answer-entry">作答入口</a><a href="#task">00 · 任务</a><a href="#prepare">01 · 文件职责</a><a href="#steps">02 · 动手</a><a href="#verify">03 · 验证</a><a href="#quiz">04 · 思考题</a><a href="#finish">05 · 交付</a><a href="#sources">06 · 资料</a><p>先动手，再查资料。<br>答案请复制到聊天。</p></div></aside></div>
+  </div>
+  <script>
+    const fields = Array.from(document.querySelectorAll('[data-answer]'));
+    const saveStatus = document.getElementById('save-status');
+    for (const field of fields) {
+      try { field.value = localStorage.getItem('ai-fullstack-59-' + field.id) || ''; }
+      catch { saveStatus.textContent = '当前浏览器不允许本地暂存，请及时复制答案到聊天。'; }
+      field.addEventListener('input', () => {
+        try { localStorage.setItem('ai-fullstack-59-' + field.id, field.value); saveStatus.textContent = '输入已暂存在当前浏览器；交付时仍需复制到聊天。'; }
+        catch { saveStatus.textContent = '当前浏览器不允许本地暂存，请及时复制答案到聊天。'; }
+      });
+    }
+    document.getElementById('copy-answers').addEventListener('click', async () => {
+      const labels = ['开工前判断', '实现与验证', 'Q1', 'Q2', 'Q3'];
+      const text = fields.map((field, index) => labels[index] + '\n' + field.value).join('\n\n');
+      try { await navigator.clipboard.writeText(text); document.getElementById('copy-status').textContent = '已复制。请回到聊天粘贴发送。'; }
+      catch { document.getElementById('copy-status').textContent = '自动复制不可用。请手动选中各输入框并复制到聊天。'; }
+    });
+  </script>
+</body>
+</html>
