@@ -1,5 +1,14 @@
 # 小学三年级数学辅导 Resources
 
+## 期末复习资料
+
+- **小学数学题库**。按年级保存自编练习、教师答案与外部原题定位。现有苏教版二年级上册和三年级上册，详见[题库入口](materials/question-bank/README.md)。
+优先使用学校公布的范围、复习卷及学生真实错题。暂按[苏教版三年级上册教材目录](https://dzkbw.org/book/4961.html)组织全册复习。原创摸底卷、模拟卷、教师答案与复测题见[期末复习安排](FINAL-REVIEW-PLAN.md)。下方专题策略为前期记录。
+
+- **学校发的练习册**。用户确认有校内发放的材料。截图中可辨认的候选是《补充习题》及《练习与测试·小学数学》。出版社分别公开发行同名苏教版三上配套书。现有截图未显示足够信息来确定具体册次或校本属性。备课以实际发放的页码、学校批注和题目为依据。[补充习题出版方书目](https://detail.youzan.com/show/goods?alias=2xcr90c4apx7o&from_source=gbox_seo) · [练习与测试出版方书目](https://detail.youzan.com/show/goods?alias=3eu6n1d6k8vmc&from_source=gbox_seo)
+- **《五星学霸》**。截图为英语三下，期末数学选用同系列苏教版数学三上作补充。已归档苏教版二上、三上数学主书和配套答案，见[完整原件](materials/source-pdfs/five-star-2026-autumn/README.md)。[对应数学版本](https://www.jd.com/xinghao/171316f544a137b498bf.html)
+- **教材与课标**。列式、算理、作答及跨年级回补见[苏教版一至三年级教学要求对照](reference/SUJIAO-GRADE-1-3-EXPECTATIONS.md)。
+
 ## 教学来源优先级
 
 学生课本照片 > 学校实际进度 > 《小学奥数举一反三》原书 > 公开资料。公开资料只用于核对版本与目录，不能替代学生手中的书。
