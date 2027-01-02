@@ -2,6 +2,10 @@
 
 ## 期末复习资料
 
+- **三上第一次课提优版**。第一至第四单元，每单元 8 道主问题，共 32 道。课件各单元有规范、易错点、难点讲解和独立复测。[专项卷](materials/exams/2026-autumn-grade3-final/三上期末专项练习（一）.pdf) · [讲评课件](slides/三上期末专项讲评（一）-提优版.pptx) · [教师用稿与答案](materials/exams/2026-autumn-grade3-final/06-第一至第四单元提优讲评与答案.md)
+
+- **二上、三上期末提优卷**。均为四页 A4、满分 100 分。每卷覆盖本册单元，重点练看图转式、换条件后的数量关系和常见卷面失分项。[二上学生卷](materials/exams/2026-autumn-grade2-final/二年级上册-期末提优试卷.pdf) · [三上学生卷](materials/exams/2026-autumn-grade3-final/三年级上册-期末提优试卷.pdf) · [教师答案与评分](materials/exams/期末提优试卷-教师答案与评分.md)
+
 - **二年级上册**。两周各一次，每次两节、每节约 50 分钟。包含两份分单元专项练习、两份讲评课件、全册期末卷和教师答案。[二上两周四节复习安排](materials/exams/2026-autumn-grade2-final/01-两周复习安排.md)
 
 - **小学数学题库**。按年级保存自编练习、教师答案与外部原题定位。现有苏教版二年级上册和三年级上册，详见[题库入口](materials/question-bank/README.md)。
